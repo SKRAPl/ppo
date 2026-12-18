@@ -185,5 +185,12 @@
     "parent": null,
     "color": null,
     "hidden": false
+  },
+  {
+    "slug": "zimnie-predmety",
+    "title": "Зимние предметы",
+    "parent": null,
+    "color": null,
+    "hidden": false
   }
 ]
