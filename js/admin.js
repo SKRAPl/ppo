@@ -14,13 +14,28 @@
     whoami: document.getElementById("whoami"),
     logoutBtn: document.getElementById("logoutBtn"),
     githubStatus: document.getElementById("githubStatus"),
+    draftsBtn: document.getElementById("draftsBtn"),
     modalRoot: document.getElementById("modalRoot"),
     toastStack: document.getElementById("toastStack"),
   };
 
+  const CATEGORY_COLORS = [
+    { value: "", label: "Без цвета" },
+    { value: "red", label: "Красный" },
+    { value: "yellow", label: "Жёлтый" },
+    { value: "green", label: "Зелёный" },
+    { value: "orange", label: "Оранжевый" },
+  ];
+
   let currentView = { type: "welcome" };
   let searchTerms = {};
   let advancedOpen = {};
+  let navFilterTerm = "";
+  let modalCloseHandler = null;
+  let modalKeyHandler = null;
+  let catHandlePressed = false;
+
+  document.addEventListener("mouseup", () => { catHandlePressed = false; });
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({
@@ -36,25 +51,89 @@
     setTimeout(() => t.remove(), 3600);
   }
 
-  function closeModal() { el.modalRoot.innerHTML = ""; }
-  function openModal(html) {
-    el.modalRoot.innerHTML = `<div class="modal-overlay" id="modalOverlay"><div class="modal">${html}</div></div>`;
-    document.getElementById("modalOverlay").addEventListener("click", (e) => {
-      if (e.target.id === "modalOverlay") closeModal();
+  function closeModal() {
+    if (modalKeyHandler) {
+      document.removeEventListener("keydown", modalKeyHandler);
+      modalKeyHandler = null;
+    }
+    const cb = modalCloseHandler;
+    modalCloseHandler = null;
+    el.modalRoot.innerHTML = "";
+    if (cb) cb();
+  }
+
+  function openModal(html, opts) {
+    opts = opts || {};
+    if (el.modalRoot.innerHTML) closeModal();
+    modalCloseHandler = opts.onClose || null;
+    el.modalRoot.innerHTML = `<div class="modal-overlay" id="modalOverlay"><div class="modal" role="dialog" aria-modal="true"><button type="button" class="modal__close" id="modalCloseBtn" aria-label="Закрыть окно">×</button>${html}</div></div>`;
+    const overlay = document.getElementById("modalOverlay");
+    overlay.addEventListener("mousedown", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+    modalKeyHandler = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeModal();
+      }
+    };
+    document.addEventListener("keydown", modalKeyHandler);
+    const focusEl = opts.focus
+      ? document.querySelector(opts.focus)
+      : el.modalRoot.querySelector(".modal input:not([type=checkbox]):not([type=radio]), .modal select, .modal textarea, .modal button.primary");
+    if (focusEl) {
+      setTimeout(() => {
+        try { focusEl.focus(); } catch (_) {}
+      }, 30);
+    }
+  }
+
+  function confirmDialog(opts) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (value) => {
+        if (done) return;
+        done = true;
+        resolve(value);
+      };
+      openModal(`
+        <h3>${escapeHtml(opts.title || "Подтвердите действие")}</h3>
+        <p class="sub">${escapeHtml(opts.message || "")}</p>
+        <div class="modal__footer">
+          <button type="button" id="confirmCancel">${escapeHtml(opts.cancelText || "Отмена")}</button>
+          <button type="button" id="confirmOk" class="${opts.danger ? "danger" : "primary"}">${escapeHtml(opts.confirmText || "Подтвердить")}</button>
+        </div>
+      `, {
+        onClose: () => finish(false),
+        focus: opts.danger ? "#confirmCancel" : "#confirmOk",
+      });
+      document.getElementById("confirmCancel").addEventListener("click", () => {
+        finish(false);
+        closeModal();
+      });
+      document.getElementById("confirmOk").addEventListener("click", () => {
+        finish(true);
+        closeModal();
+      });
     });
   }
 
   function user() { return PPOAuth.currentUser(); }
 
-  async function withBusyButton(btn, fn) {
-    const original = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "Сохраняю…";
+  async function withBusyButton(btn, fn, busyText) {
+    const original = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = busyText || "Сохраняю…";
+    }
     try {
       return await fn();
     } finally {
-      btn.disabled = false;
-      btn.textContent = original;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = original;
+      }
     }
   }
 
@@ -85,9 +164,9 @@
         ограничив его ТОЛЬКО этим репозиторием и правом «Contents: Read and write». Не используйте токен с
         доступом ко всем репозиториям — это как выдать ключ от всего аккаунта.</p>
       <div class="modal__footer">
-        <button id="ghDisconnect" class="danger">Отключить</button>
-        <button id="ghTest">Проверить</button>
-        <button class="primary" id="ghSave">Сохранить</button>
+        <button type="button" id="ghDisconnect" class="danger">Отключить</button>
+        <button type="button" id="ghTest">Проверить</button>
+        <button type="button" class="primary" id="ghSave">Сохранить</button>
       </div>
     `);
     document.getElementById("ghDisconnect").addEventListener("click", () => {
@@ -105,7 +184,7 @@
         resultEl.innerHTML = res.ok
           ? `<div class="confirm-bar" style="background:#132a1e;border-color:#245c39;color:#bdf5d0;">Подключение работает (ветка по умолчанию: ${escapeHtml(res.defaultBranch)})</div>`
           : `<div class="confirm-bar">${escapeHtml(res.error)}</div>`;
-      });
+      }, "Проверяю…");
     });
     document.getElementById("ghSave").addEventListener("click", () => {
       PPOGithub.saveConfig(readGithubForm());
@@ -131,6 +210,21 @@
     return false;
   }
 
+  function renderDraftsBadge() {
+    if (!el.draftsBtn) return;
+    const u = user();
+    const slugs = PPOStore.listDraftSlugs();
+    if (!u || !slugs.length) {
+      el.draftsBtn.style.display = "none";
+      el.draftsBtn.textContent = "";
+      return;
+    }
+    el.draftsBtn.style.display = "inline-flex";
+    el.draftsBtn.textContent = `Черновики: ${slugs.length}`;
+  }
+
+  el.draftsBtn.addEventListener("click", openDraftsModal);
+
   // ---------- boot ----------
   async function boot() {
     el.loadingScreen.style.display = "flex";
@@ -155,11 +249,13 @@
 
   function render() {
     const u = user();
+    renderDraftsBadge();
     if (!u) {
       el.loginScreen.style.display = "flex";
       el.adminShell.style.display = "none";
       el.whoami.style.display = "none";
       el.logoutBtn.style.display = "none";
+      el.draftsBtn.style.display = "none";
       return;
     }
     el.loginScreen.style.display = "none";
@@ -182,39 +278,75 @@
   }
 
   // ---------- nav ----------
-  function renderNav(u) {
-    const all = PPOStore.getAllCategories();
-    const roots = all.filter((c) => !c.parent);
-    const childrenOf = {};
-    all.forEach((c) => { if (c.parent) (childrenOf[c.parent] = childrenOf[c.parent] || []).push(c); });
-    function visible(cat) { return u.permissions.isSuper || PPOAuth.canAny(u, cat.slug); }
-
-    let html = '<div class="admin-nav__section-title">Категории</div>';
-    function entryCount(slug) { return PPOStore.getEntries(slug).filter((it) => it.kind !== "blank").length; }
-    roots.forEach((cat) => {
-      const children = (childrenOf[cat.slug] || []).filter(visible);
-      if (!visible(cat) && children.length === 0) return;
-      html += navItem(cat, entryCount(cat.slug), currentView.type === "category" && currentView.slug === cat.slug, false);
-      children.forEach((ch) => {
-        html += navItem(ch, entryCount(ch.slug), currentView.type === "category" && currentView.slug === ch.slug, true);
-      });
-    });
-
-    if (u.permissions.isSuper || u.permissions.canManageCategories) {
-      html += '<div class="admin-nav__section-title">Управление</div>';
-      html += `<button class="admin-nav__item ${currentView.type === "categories-manage" ? "is-active" : ""}" data-view="categories-manage">Категории (добавить/скрыть)</button>`;
-    }
-    if (u.permissions.isSuper || u.permissions.canManageUsers) {
-      html += (u.permissions.isSuper || u.permissions.canManageCategories) ? "" : '<div class="admin-nav__section-title">Управление</div>';
-      html += `<button class="admin-nav__item ${currentView.type === "users" ? "is-active" : ""}" data-view="users">Пользователи и права</button>`;
-    }
-    el.nav.innerHTML = html;
+  function entryCount(slug) {
+    return PPOStore.getEntries(slug).filter((it) => it.kind !== "blank").length;
   }
 
-  function navItem(cat, count, active, child) {
+  function navItem(cat, count, active, depth) {
     const dot = PPOStore.hasDraft(cat.slug) ? '<span class="admin-nav__dot" title="Есть несохранённые изменения"></span>' : "";
-    return `<button class="admin-nav__item ${child ? "child" : ""} ${active ? "is-active" : ""}" data-view="category" data-slug="${cat.slug}">` +
+    const pad = 10 + depth * 16;
+    return `<button type="button" class="admin-nav__item ${depth > 0 ? "child" : ""} ${active ? "is-active" : ""}" data-view="category" data-slug="${escapeHtml(cat.slug)}" style="padding-left:${pad}px">` +
       `<span>${dot}${escapeHtml(cat.title)}</span><span class="admin-nav__badge">${count}</span></button>`;
+  }
+
+  function buildNavListHtml(u) {
+    const all = PPOStore.getAllCategories();
+    const bySlug = new Map(all.map((c) => [c.slug, c]));
+    const childrenOf = new Map();
+    all.forEach((c) => {
+      if (c.parent && bySlug.has(c.parent)) {
+        if (!childrenOf.has(c.parent)) childrenOf.set(c.parent, []);
+        childrenOf.get(c.parent).push(c);
+      }
+    });
+    const roots = all.filter((c) => !c.parent || !bySlug.has(c.parent));
+    const term = navFilterTerm.trim().toLowerCase();
+    function visible(cat) { return u.permissions.isSuper || PPOAuth.canAny(u, cat.slug); }
+    function matches(cat) {
+      if (!term) return true;
+      return (cat.title || "").toLowerCase().includes(term) || (cat.slug || "").toLowerCase().includes(term);
+    }
+    function branch(cat, depth, force) {
+      const children = (childrenOf.get(cat.slug) || []).filter(visible);
+      const catVisible = visible(cat);
+      if (!catVisible && children.length === 0) return "";
+      const selfMatch = force || matches(cat);
+      const childForce = force || (!!term && selfMatch);
+      const childHtml = children.map((ch) => branch(ch, depth + 1, childForce)).join("");
+      if (term && !selfMatch && !childHtml) return "";
+      let out = navItem(cat, entryCount(cat.slug), currentView.type === "category" && currentView.slug === cat.slug, depth);
+      out += childHtml;
+      return out;
+    }
+    return roots.map((r) => branch(r, 0, false)).join("");
+  }
+
+  function renderNav(u) {
+    renderDraftsBadge();
+    const canManageCats = u.permissions.isSuper || u.permissions.canManageCategories;
+    const canManageUsers = u.permissions.isSuper || u.permissions.canManageUsers;
+    let manageHtml = "";
+    if (canManageCats) {
+      manageHtml += '<div class="admin-nav__section-title">Управление</div>';
+      manageHtml += `<button type="button" class="admin-nav__item ${currentView.type === "categories-manage" ? "is-active" : ""}" data-view="categories-manage">Категории и порядок</button>`;
+    }
+    if (canManageUsers) {
+      if (!canManageCats) manageHtml += '<div class="admin-nav__section-title">Управление</div>';
+      manageHtml += `<button type="button" class="admin-nav__item ${currentView.type === "users" ? "is-active" : ""}" data-view="users">Пользователи и права</button>`;
+    }
+    el.nav.innerHTML = `
+      <div class="admin-nav__search">
+        <input type="search" id="navFilter" placeholder="Поиск категории…" value="${escapeHtml(navFilterTerm)}" aria-label="Поиск категории">
+      </div>
+      <div id="navList">${buildNavListHtml(u)}</div>
+      ${manageHtml}
+    `;
+    const filterInput = document.getElementById("navFilter");
+    filterInput.addEventListener("input", () => {
+      navFilterTerm = filterInput.value;
+      const listEl = document.getElementById("navList");
+      if (listEl) listEl.innerHTML = buildNavListHtml(user() || u);
+    });
   }
 
   el.nav.addEventListener("click", (e) => {
@@ -255,10 +387,15 @@
     });
     const shownCount = allEntries.filter((it) => it.kind !== "blank").length;
     const draftPending = PPOStore.hasDraft(slug);
+    const parentCat = cat.parent ? PPOStore.getCategory(cat.parent) : null;
+    const subParts = [`${shownCount} запис${shownCount === 1 ? "ь" : "ей"}`];
+    if (parentCat) subParts.push(`в разделе «${parentCat.title}»`);
+    else if (cat.parent) subParts.push("подкатегория");
+    if (!templated) subParts.push("режим «как есть»");
 
     el.main.innerHTML =
       `<div class="admin-main__header">
-        <div><h2>${escapeHtml(cat.title)}</h2><div class="sub">${shownCount} запис${shownCount === 1 ? "ь" : "ей"}${cat.parent ? " · подкатегория" : ""}${templated ? "" : " · без автосборки купить/продать"}</div></div>
+        <div><h2>${escapeHtml(cat.title)}</h2><div class="sub">${escapeHtml(subParts.join(" · "))}</div></div>
         <div class="perm-summary">
           ${canAdd ? '<span class="pill good">можно добавлять</span>' : ""}
           ${canEdit ? '<span class="pill good">можно редактировать</span>' : ""}
@@ -268,33 +405,50 @@
       ${draftPending ? `<div class="draft-bar" id="draftBar">
         <span>Есть несохранённые изменения в этой категории.</span>
         <span class="spacer"></span>
-        <button id="discardDraftBtn">Отменить всё</button>
-        <button class="primary" id="saveDraftBtn">Сохранить изменения</button>
+        <button type="button" id="discardDraftBtn">Отменить всё</button>
+        <button type="button" class="primary" id="saveDraftBtn">Сохранить изменения</button>
       </div>` : ""}
       <div class="toolbar">
         <input type="search" id="catSearch" placeholder="Найти в категории…" value="${escapeHtml(searchTerms[slug] || "")}">
+        <span class="toolbar__meta sub" id="searchMeta"></span>
       </div>
       ${canAdd ? renderAddSection(templated, slug) : ""}
       <div class="phrase-list" id="phraseList"></div>`;
 
-    renderPhraseList(entries, { canEdit, canDelete }, slug);
+    const updateSearchMeta = (count) => {
+      const meta = document.getElementById("searchMeta");
+      if (!meta) return;
+      const q = (searchTerms[slug] || "").trim();
+      meta.textContent = q ? `Найдено: ${count} из ${shownCount}` : `${shownCount} запис${shownCount === 1 ? "ь" : "ей"}`;
+    };
+    updateSearchMeta(entries.filter((it) => it.kind !== "blank").length);
+
+    renderPhraseList(entries, { canEdit, canDelete }, slug, { canReorder: canEdit && !query });
 
     document.getElementById("catSearch").addEventListener("input", (e) => {
       searchTerms[slug] = e.target.value;
-      const q = e.target.value.toLowerCase();
+      const q = e.target.value.trim().toLowerCase();
       const filtered = PPOStore.getEntries(slug).filter((it) => {
         if (it.kind === "blank") return !q;
         const text = it.kind === "entry" ? it.name : it.text;
         return !q || text.toLowerCase().includes(q);
       });
-      renderPhraseList(filtered, { canEdit, canDelete }, slug);
+      updateSearchMeta(filtered.filter((it) => it.kind !== "blank").length);
+      renderPhraseList(filtered, { canEdit, canDelete }, slug, { canReorder: canEdit && !q });
     });
 
     if (canAdd) wireAddSection(u, slug, templated, focusField);
 
     if (draftPending) {
-      document.getElementById("discardDraftBtn").addEventListener("click", () => {
-        if (!confirm("Отменить все несохранённые изменения в этой категории?")) return;
+      document.getElementById("discardDraftBtn").addEventListener("click", async () => {
+        const ok = await confirmDialog({
+          title: "Отменить изменения?",
+          message: "Все несохранённые изменения в этой категории будут потеряны.",
+          confirmText: "Отменить всё",
+          cancelText: "Оставить",
+          danger: true,
+        });
+        if (!ok) return;
         PPOStore.discardDraft(slug);
         toast("Изменения отменены", "success");
         renderNav(u);
@@ -308,7 +462,7 @@
           toast("Сохранено в репозиторий одним коммитом", "success");
           renderNav(u);
           renderCategoryView(u, slug);
-        });
+        }, "Сохраняю…");
       });
     }
   }
@@ -316,13 +470,13 @@
   function renderAddSection(templated, slug) {
     const advancedOpenForCurrent = !!advancedOpen[slug];
     const advanced = `
-      <button id="toggleAdvancedAdd" style="margin-top:10px; font-size:12.5px;">+ дополнительные варианты добавления</button>
+      <button type="button" id="toggleAdvancedAdd" style="margin-top:10px; font-size:12.5px;">+ дополнительные варианты добавления</button>
       <div id="advancedAddPanel" style="display:${advancedOpenForCurrent ? "block" : "none"}; margin-top:12px;">
         <div class="add-row">
           <textarea id="newRawText" placeholder="Свободный текст строки, если она не укладывается в купить/продать" rows="2"></textarea>
-          <button id="addRawBtn">Добавить строку</button>
+          <button type="button" id="addRawBtn">Добавить строку</button>
         </div>
-        <button id="addBlankBtn" style="margin-top:8px;">+ вставить пустую клетку</button>
+        <button type="button" id="addBlankBtn" style="margin-top:8px;">+ вставить пустую клетку</button>
 
         <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--line);">
           <div style="font-size:13px; font-weight:600; margin-bottom:4px;">Добавить пару купить/продать вручную</div>
@@ -337,7 +491,7 @@
             <input type="text" id="pairAmount" placeholder="1.000.000 рублей">
           </div>
           <div id="pairPreview" class="sub" style="margin:8px 0; white-space:pre-line; font-family:var(--font-mono); font-size:12px;"></div>
-          <button id="addPairBtn">Добавить пару</button>
+          <button type="button" id="addPairBtn">Добавить пару</button>
         </div>
       </div>`;
 
@@ -348,7 +502,7 @@
             <label style="display:block; font-size:12.5px; color:var(--text-1); margin-bottom:6px;">Название (одно на карточку — остальное соберётся само)</label>
             <input type="text" id="newEntryName" placeholder='Например: РР Фантом'>
           </div>
-          <button class="primary" id="addEntryBtn">Добавить</button>
+          <button type="button" class="primary" id="addEntryBtn">Добавить</button>
         </div>
         <div id="entryPreview" class="sub" style="margin-top:10px; white-space:pre-line; font-family:var(--font-mono); font-size:12px;"></div>
         ${advanced}
@@ -358,13 +512,13 @@
       <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--line);">
         <div style="flex:1; min-width:240px; font-size:13px; color:var(--text-1);">В этой категории включён режим «как есть» — каждую строку нужно писать целиком.
           Включите автосборку, и достаточно будет вводить только название.</div>
-        <button class="primary" id="enableTplBtn">Включить автосборку</button>
+        <button type="button" class="primary" id="enableTplBtn">Включить автосборку</button>
       </div>
       <div class="add-row">
         <textarea id="newRawText" placeholder="Текст новой строки" rows="2"></textarea>
-        <button class="primary" id="addRawBtn">Добавить</button>
+        <button type="button" class="primary" id="addRawBtn">Добавить</button>
       </div>
-      <button id="addBlankBtn" style="margin-top:8px;">+ вставить пустую клетку</button>
+      <button type="button" id="addBlankBtn" style="margin-top:8px;">+ вставить пустую клетку</button>
     </div>`;
   }
 
@@ -385,7 +539,7 @@
 
     if (templated) {
       const nameInput = document.getElementById("newEntryName");
-      if (focusField === "name") { nameInput.focus(); }
+      if (focusField === "name") nameInput.focus();
       const preview = document.getElementById("entryPreview");
       nameInput.addEventListener("input", () => {
         const name = nameInput.value.trim();
@@ -438,77 +592,218 @@
 
     const rawInput = document.getElementById("newRawText");
     if (focusField === "raw") rawInput.focus();
-    document.getElementById("addRawBtn").addEventListener("click", () => {
+    const submitRaw = () => {
       const res = PPOStore.stageAddRawLine(slug, rawInput.value);
       if (!res.ok) return toast(res.error, "error");
       toast("Строка добавлена в черновик — не забудьте сохранить", "success");
       rerender("raw");
+    };
+    document.getElementById("addRawBtn").addEventListener("click", submitRaw);
+    rawInput.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        submitRaw();
+      }
     });
   }
 
-  function renderPhraseList(entries, perms, slug) {
+  function clearPhraseDropMarkers(listEl) {
+    if (!listEl) return;
+    listEl.querySelectorAll(".phrase").forEach((r) => r.classList.remove("drop-before", "drop-after"));
+  }
+
+  function renderPhraseList(entries, perms, slug, options) {
     const listEl = document.getElementById("phraseList");
     if (!listEl) return;
-    if (entries.length === 0) {
+    options = options || {};
+    const canReorder = !!options.canReorder;
+    if (!entries.length) {
       listEl.innerHTML = `<div class="no-permission">Ничего не найдено.</div>`;
+      listEl.ondragstart = null;
+      listEl.ondragover = null;
+      listEl.ondrop = null;
+      listEl.ondragend = null;
+      listEl.ondragleave = null;
       return;
     }
+    const total = entries.length;
     listEl.innerHTML = entries
-      .map((it) => {
+      .map((it, index) => {
+        const moveControls = canReorder
+          ? `<span class="drag-handle" title="Перетащите, чтобы изменить порядок" aria-hidden="true">⋮⋮</span>
+             <div class="phrase__move">
+               <button type="button" data-action="up" title="Переместить выше" ${index === 0 ? "disabled" : ""}>↑</button>
+               <button type="button" data-action="down" title="Переместить ниже" ${index === total - 1 ? "disabled" : ""}>↓</button>
+             </div>`
+          : "";
         if (it.kind === "blank") {
-          return `<div class="phrase phrase--blank" data-id="${escapeHtml(it.id)}" data-kind="blank">
+          return `<div class="phrase phrase--blank" data-id="${escapeHtml(it.id)}" data-kind="blank" ${canReorder ? 'draggable="true"' : ""}>
+            ${moveControls}
             <div class="phrase__text"><em>— пустая клетка —</em></div>
             <div class="phrase__actions">
-              ${perms.canDelete ? `<button data-action="delete" class="danger">Убрать</button>` : ""}
+              ${perms.canDelete ? `<button type="button" data-action="delete" class="danger">Убрать</button>` : ""}
             </div>
           </div>`;
         }
         const label = it.kind === "entry"
           ? (it.isGeneric ? '<em>Универсальный вариант (без названия)</em>' : escapeHtml(it.name))
           : escapeHtml(it.text);
-        const badge = it.kind === "entry" ? '<span class="phrase__badge">купить/продать</span>' : '<span class="phrase__badge" style="color:var(--text-2); border-color:var(--line);">строка</span>';
-        return `<div class="phrase" data-id="${escapeHtml(it.id)}" data-kind="${it.kind}">
+        const badge = it.kind === "entry"
+          ? '<span class="phrase__badge">купить/продать</span>'
+          : '<span class="phrase__badge" style="color:var(--text-2); border-color:var(--line);">строка</span>';
+        return `<div class="phrase" data-id="${escapeHtml(it.id)}" data-kind="${it.kind}" ${canReorder ? 'draggable="true"' : ""}>
+          ${moveControls}
           <div class="phrase__text" data-view-text>${label}</div>
           ${badge}
           <div class="phrase__actions">
-            ${perms.canEdit ? `<button data-action="edit">${it.kind === "entry" ? "Переименовать" : "Изменить"}</button>` : ""}
-            ${perms.canDelete ? `<button data-action="delete" class="danger">Удалить</button>` : ""}
+            ${perms.canEdit ? `<button type="button" data-action="edit">${it.kind === "entry" ? "Переименовать" : "Изменить"}</button>` : ""}
+            ${perms.canDelete ? `<button type="button" data-action="delete" class="danger">Удалить</button>` : ""}
           </div>
         </div>`;
       })
       .join("");
+
+    const moveBlock = (id, direction) => {
+      const res = PPOStore.stageMoveBlock(slug, id, direction);
+      if (!res.ok) return toast(res.error, "error");
+      renderNav(user());
+      renderCategoryView(user(), slug);
+    };
 
     listEl.querySelectorAll(".phrase").forEach((row) => {
       const id = row.getAttribute("data-id");
       const kind = row.getAttribute("data-kind");
       const editBtn = row.querySelector('[data-action="edit"]');
       const delBtn = row.querySelector('[data-action="delete"]');
+      const upBtn = row.querySelector('[data-action="up"]');
+      const downBtn = row.querySelector('[data-action="down"]');
       if (editBtn) editBtn.addEventListener("click", () => enterEditMode(row, id, slug, kind));
-      if (delBtn) delBtn.addEventListener("click", () => {
-        const msg = kind === "entry" ? "Удалить эту карточку целиком (все её строки купить/продать)?" : kind === "blank" ? null : "Удалить эту строку?";
-        if (msg && !confirm(msg)) return;
+      if (upBtn) upBtn.addEventListener("click", () => moveBlock(id, "up"));
+      if (downBtn) downBtn.addEventListener("click", () => moveBlock(id, "down"));
+      if (delBtn) delBtn.addEventListener("click", async () => {
+        if (kind !== "blank") {
+          const ok = await confirmDialog({
+            title: "Удалить запись?",
+            message: kind === "entry" ? "Удалить эту карточку целиком (все её строки купить/продать)?" : "Удалить эту строку?",
+            confirmText: "Удалить",
+            danger: true,
+          });
+          if (!ok) return;
+        }
         PPOStore.stageDeleteBlock(slug, id);
         toast("Убрано из черновика — не забудьте сохранить", "success");
         renderNav(user());
         renderCategoryView(user(), slug);
       });
     });
+
+    // Перетаскивание записей внутри категории (только когда нет поискового фильтра)
+    let draggedId = null;
+    if (!canReorder) {
+      listEl.ondragstart = null;
+      listEl.ondragover = null;
+      listEl.ondrop = null;
+      listEl.ondragend = null;
+      listEl.ondragleave = null;
+      return;
+    }
+    listEl.ondragstart = (e) => {
+      const row = e.target.closest(".phrase");
+      if (!row) return;
+      draggedId = row.getAttribute("data-id");
+      row.classList.add("is-dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        try { e.dataTransfer.setData("text/plain", draggedId); } catch (_) {}
+      }
+    };
+    listEl.ondragend = () => {
+      draggedId = null;
+      clearPhraseDropMarkers(listEl);
+      const dragged = listEl.querySelector(".phrase.is-dragging");
+      if (dragged) dragged.classList.remove("is-dragging");
+    };
+    listEl.ondragleave = (e) => {
+      if (!e.relatedTarget || !listEl.contains(e.relatedTarget)) clearPhraseDropMarkers(listEl);
+    };
+    listEl.ondragover = (e) => {
+      if (draggedId === null) return;
+      const row = e.target.closest(".phrase");
+      if (!row) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      if (row.getAttribute("data-id") === draggedId) {
+        clearPhraseDropMarkers(listEl);
+        return;
+      }
+      const rect = row.getBoundingClientRect();
+      const after = e.clientY > rect.top + rect.height / 2;
+      listEl.querySelectorAll(".phrase").forEach((r) => r.classList.remove("drop-before", "drop-after"));
+      row.classList.add(after ? "drop-after" : "drop-before");
+    };
+    listEl.ondrop = (e) => {
+      if (draggedId === null) return;
+      const row = e.target.closest(".phrase");
+      if (!row) return;
+      e.preventDefault();
+      const targetId = row.getAttribute("data-id");
+      const after = row.classList.contains("drop-after");
+      const ids = Array.from(listEl.querySelectorAll(".phrase")).map((r) => r.getAttribute("data-id"));
+      const currentDragged = draggedId;
+      draggedId = null;
+      clearPhraseDropMarkers(listEl);
+      const draggedEl = listEl.querySelector(".phrase.is-dragging");
+      if (draggedEl) draggedEl.classList.remove("is-dragging");
+      if (targetId === currentDragged) return;
+      const fromIdx = ids.indexOf(currentDragged);
+      if (fromIdx < 0) return;
+      ids.splice(fromIdx, 1);
+      let insertAt = ids.indexOf(targetId);
+      if (insertAt < 0) return;
+      if (after) insertAt += 1;
+      ids.splice(insertAt, 0, currentDragged);
+      const res = PPOStore.stageReorderBlocks(slug, ids);
+      if (!res.ok) return toast(res.error, "error");
+      toast("Порядок записей изменён в черновике", "success");
+      renderNav(user());
+      renderCategoryView(user(), slug);
+    };
   }
 
   function enterEditMode(row, id, slug, kind) {
     const textEl = row.querySelector("[data-view-text]");
-    const original = kind === "entry" ? (textEl.textContent === "Универсальный вариант (без названия)" ? "" : textEl.textContent) : textEl.textContent;
+    if (!textEl) return;
+    const original = kind === "entry"
+      ? (textEl.textContent === "Универсальный вариант (без названия)" ? "" : textEl.textContent)
+      : textEl.textContent;
     textEl.outerHTML = `<div class="phrase__text" data-edit-text><input type="text" value="${escapeHtml(original)}"></div>`;
+    const input = row.querySelector("input");
     const actions = row.querySelector(".phrase__actions");
-    actions.innerHTML = `<button data-action="save" class="primary">Ок</button><button data-action="cancel">Отмена</button>`;
-    actions.querySelector('[data-action="save"]').addEventListener("click", () => {
-      const value = row.querySelector("input").value;
-      const res = kind === "entry" ? PPOStore.stageEditEntry(slug, id, value) : PPOStore.stageEditRawLine(slug, id, value);
+    actions.innerHTML = `<button type="button" data-action="save" class="primary">Ок</button><button type="button" data-action="cancel">Отмена</button>`;
+    const save = () => {
+      const value = input.value;
+      const res = kind === "entry"
+        ? PPOStore.stageEditEntry(slug, id, value)
+        : PPOStore.stageEditRawLine(slug, id, value);
       if (!res.ok) return toast(res.error, "error");
       toast("Изменено в черновике — не забудьте сохранить", "success");
+      renderNav(user());
       renderCategoryView(user(), slug);
-    });
+    };
+    actions.querySelector('[data-action="save"]').addEventListener("click", save);
     actions.querySelector('[data-action="cancel"]').addEventListener("click", () => renderCategoryView(user(), slug));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        save();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        renderCategoryView(user(), slug);
+      }
+    });
+    input.focus();
+    input.select();
   }
 
   // ---------- users & permissions ----------
@@ -534,7 +829,7 @@
     el.main.innerHTML = `
       <div class="admin-main__header">
         <div><h2>Пользователи и права</h2><div class="sub">${users.length} пользовател${users.length === 1 ? "ь" : "ей"} · хранится в data/users.json репозитория</div></div>
-        <button class="primary" id="createUserBtn">+ Новый пользователь</button>
+        <button type="button" class="primary" id="createUserBtn">+ Новый пользователь</button>
       </div>
       <table class="users-table">
         <thead><tr><th>Логин</th><th>Права</th><th>Создан</th><th></th></tr></thead>
@@ -549,9 +844,9 @@
           <td>${permBadges(usr.permissions)}</td>
           <td>${new Date(usr.createdAt).toLocaleDateString("ru-RU")}</td>
           <td style="text-align:right; white-space:nowrap;">
-            ${usr.isMaster ? "" : `<button data-action="perms">Права</button>
-            <button data-action="reset">Сбросить пароль</button>
-            <button data-action="delete" class="danger">Удалить</button>`}
+            ${usr.isMaster ? "" : `<button type="button" data-action="perms">Права</button>
+            <button type="button" data-action="reset">Сбросить пароль</button>
+            <button type="button" data-action="delete" class="danger">Удалить</button>`}
           </td>
         </tr>`
       )
@@ -566,13 +861,19 @@
       if (resetBtn) resetBtn.addEventListener("click", () => openResetPasswordModal(username));
       if (delBtn) delBtn.addEventListener("click", async () => {
         if (!requireGithub()) return;
-        if (!confirm(`Удалить пользователя «${username}»?`)) return;
+        const ok = await confirmDialog({
+          title: "Удалить пользователя?",
+          message: `Удалить пользователя «${username}»?`,
+          confirmText: "Удалить",
+          danger: true,
+        });
+        if (!ok) return;
         await withBusyButton(delBtn, async () => {
           const res = await PPOAuth.deleteUser(username);
           if (!res.ok) return toast(res.error, "error");
           toast("Пользователь удалён", "success");
           renderUsersView(u);
-        });
+        }, "Удаляю…");
       });
     });
 
@@ -584,7 +885,7 @@
     const rows = cats
       .map((c) => {
         const p = (existingPerms.categories && existingPerms.categories[c.slug]) || {};
-        return `<tr data-slug="${c.slug}">
+        return `<tr data-slug="${escapeHtml(c.slug)}">
           <td class="cat-name">${c.parent ? "&nbsp;&nbsp;↳ " : ""}${escapeHtml(c.title)}</td>
           <td class="checkbox-cell"><input type="checkbox" data-perm="add" ${p.add ? "checked" : ""}></td>
           <td class="checkbox-cell"><input type="checkbox" data-perm="edit" ${p.edit ? "checked" : ""}></td>
@@ -598,15 +899,22 @@
     </table>`;
   }
 
-  function readPermMatrix() {
+  function readPermMatrix(baseCategories) {
     const out = {};
+    const rendered = new Set();
     document.querySelectorAll("#permMatrixTable tbody tr").forEach((tr) => {
       const slug = tr.getAttribute("data-slug");
+      rendered.add(slug);
       const add = tr.querySelector('[data-perm="add"]').checked;
       const editP = tr.querySelector('[data-perm="edit"]').checked;
       const del = tr.querySelector('[data-perm="delete"]').checked;
       if (add || editP || del) out[slug] = { add, edit: editP, delete: del };
     });
+    if (baseCategories) {
+      Object.keys(baseCategories).forEach((slug) => {
+        if (!rendered.has(slug)) out[slug] = baseCategories[slug];
+      });
+    }
     return out;
   }
 
@@ -620,7 +928,7 @@
       <div class="field"><label>Логин</label><input type="text" id="newUsername" autocomplete="off"></div>
       <div class="field"><label>Пароль</label><input type="password" id="newPassword" autocomplete="new-password"></div>
       <div class="switch-row">
-        <div><div class="label">Управление категориями</div><div class="desc">Может создавать/скрывать категории</div></div>
+        <div><div class="label">Управление категориями</div><div class="desc">Может создавать/скрывать категории и менять их порядок</div></div>
         <input type="checkbox" id="permManageCategories">
       </div>
       <div class="switch-row">
@@ -633,8 +941,8 @@
       </div>` : ""}
       <div class="field" style="margin-top:14px;"><label>Права по категориям</label>${permMatrixHtml({ categories: {} })}</div>
       <div class="modal__footer">
-        <button id="cancelCreate">Отмена</button>
-        <button class="primary" id="confirmCreate">Создать</button>
+        <button type="button" id="cancelCreate">Отмена</button>
+        <button type="button" class="primary" id="confirmCreate">Создать</button>
       </div>
     `);
     document.getElementById("cancelCreate").addEventListener("click", closeModal);
@@ -654,7 +962,7 @@
         toast("Пользователь создан и сохранён в репозиторий", "success");
         closeModal();
         renderUsersView(user());
-      });
+      }, "Создаю…");
     });
   }
 
@@ -678,8 +986,8 @@
       </div>` : ""}
       <div class="field" style="margin-top:14px;"><label>Права по категориям</label>${permMatrixHtml(usr.permissions)}</div>
       <div class="modal__footer">
-        <button id="cancelPerms">Отмена</button>
-        <button class="primary" id="savePerms">Сохранить</button>
+        <button type="button" id="cancelPerms">Отмена</button>
+        <button type="button" class="primary" id="savePerms">Сохранить</button>
       </div>
     `);
     document.getElementById("cancelPerms").addEventListener("click", closeModal);
@@ -689,7 +997,7 @@
         isSuper: actingSuper && document.getElementById("permSuper") ? document.getElementById("permSuper").checked : usr.permissions.isSuper,
         canManageUsers: document.getElementById("permManageUsers").checked,
         canManageCategories: document.getElementById("permManageCategories").checked,
-        categories: readPermMatrix(),
+        categories: readPermMatrix(usr.permissions.categories),
       };
       await withBusyButton(e.target, async () => {
         const res = await PPOAuth.updateUserPermissions(username, permissions);
@@ -698,7 +1006,7 @@
         closeModal();
         renderUsersView(user());
         renderNav(user());
-      });
+      }, "Сохраняю…");
     });
   }
 
@@ -706,66 +1014,158 @@
     openModal(`
       <h3>Сбросить пароль «${escapeHtml(username)}»</h3>
       <div class="field"><label>Новый пароль</label><input type="password" id="resetPass" autocomplete="new-password"></div>
+      <div class="field"><label>Повторите пароль</label><input type="password" id="resetPass2" autocomplete="new-password"></div>
+      <p class="login-note">Минимальная длина пароля — 4 символа.</p>
       <div class="modal__footer">
-        <button id="cancelReset">Отмена</button>
-        <button class="primary" id="confirmReset">Сохранить</button>
+        <button type="button" id="cancelReset">Отмена</button>
+        <button type="button" class="primary" id="confirmReset">Сохранить</button>
       </div>
     `);
     document.getElementById("cancelReset").addEventListener("click", closeModal);
-    document.getElementById("confirmReset").addEventListener("click", async (e) => {
+    const submitReset = async (e) => {
       if (!requireGithub()) return;
+      const p1 = document.getElementById("resetPass").value;
+      const p2 = document.getElementById("resetPass2").value;
+      if (!p1 || p1.length < 4) return toast("Пароль должен быть не короче 4 символов.", "error");
+      if (p1 !== p2) return toast("Пароли не совпадают.", "error");
       await withBusyButton(e.target, async () => {
-        const res = await PPOAuth.resetPassword(username, document.getElementById("resetPass").value);
+        const res = await PPOAuth.resetPassword(username, p1);
         if (!res.ok) return toast(res.error, "error");
         toast("Пароль обновлён", "success");
         closeModal();
-      });
+      }, "Сохраняю…");
+    };
+    document.getElementById("confirmReset").addEventListener("click", submitReset);
+    document.getElementById("resetPass2").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("confirmReset").click();
     });
   }
 
   // ---------- categories management ----------
+  function colorOptionsHtml(selected) {
+    const value = selected || "";
+    return CATEGORY_COLORS
+      .map((c) => `<option value="${escapeHtml(c.value)}" ${value === c.value ? "selected" : ""}>${escapeHtml(c.label)}</option>`)
+      .join("");
+  }
+
+  function colorDotHtml(color) {
+    if (!color) return "";
+    const allowed = CATEGORY_COLORS.some((c) => c.value === color);
+    if (!allowed) return "";
+    return `<span class="cat-dot cat-dot--${escapeHtml(color)}" title="Цвет заголовка: ${escapeHtml(color)}"></span>`;
+  }
+
   function renderCategoriesManageView(u) {
     if (!u.permissions.isSuper && !u.permissions.canManageCategories) {
       el.main.innerHTML = `<div class="no-permission">У вас нет прав на управление категориями.</div>`;
       return;
     }
-    const cats = PPOStore.getAllCategories();
-    const hidden = PPOStore.getAllCategoriesIncludingHidden().filter((c) => c.hidden);
+    const visible = PPOStore.getAllCategories();
+    const all = PPOStore.getAllCategoriesIncludingHidden();
+    const visibleSet = new Set(visible.map((c) => c.slug));
+    const allBySlug = new Map(all.map((c) => [c.slug, c]));
+    const hidden = all.filter((c) => !visibleSet.has(c.slug));
+    const visibleBySlug = new Map(visible.map((c) => [c.slug, c]));
+    const childrenOf = new Map();
+    visible.forEach((c) => {
+      if (c.parent && visibleBySlug.has(c.parent)) {
+        if (!childrenOf.has(c.parent)) childrenOf.set(c.parent, []);
+        childrenOf.get(c.parent).push(c);
+      }
+    });
+    const roots = visible.filter((c) => !c.parent || !visibleBySlug.has(c.parent));
+
+    const rowsHtml = (cats, parentSlug, depth) => cats.map((cat, idx, siblings) => {
+      const count = entryCount(cat.slug);
+      const templated = PPOStore.hasTemplate(cat.slug);
+      const canOpen = u.permissions.isSuper || PPOAuth.canAny(u, cat.slug);
+      const kids = childrenOf.get(cat.slug) || [];
+      const meta = [
+        `${count} запис${count === 1 ? "ь" : "ей"}`,
+        templated ? "автосборка" : "как есть",
+      ];
+      if (depth > 0) meta.push("подкатегория");
+      if (kids.length) meta.push(`подкатегорий: ${kids.length}`);
+      let html = `<div class="cat-row ${depth > 0 ? "cat-row--child" : ""}" data-slug="${escapeHtml(cat.slug)}" data-parent="${escapeHtml(parentSlug || "")}" draggable="true" style="--depth:${depth}">
+        <span class="cat-row__handle" title="Перетащите, чтобы изменить порядок">⋮⋮</span>
+        <div class="cat-row__main">
+          <div class="cat-row__title">${colorDotHtml(cat.color)}${escapeHtml(cat.title)}</div>
+          <div class="cat-row__meta">${escapeHtml(meta.join(" · "))}</div>
+        </div>
+        <div class="cat-row__actions">
+          ${canOpen ? `<button type="button" data-action="open">Открыть</button>` : ""}
+          <button type="button" data-action="up" title="Переместить выше" aria-label="Переместить выше" ${idx === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" data-action="down" title="Переместить ниже" aria-label="Переместить ниже" ${idx === siblings.length - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" data-action="edit">Изменить</button>
+          <button type="button" data-action="hide" class="danger">Скрыть</button>
+        </div>
+      </div>`;
+      if (kids.length) html += rowsHtml(kids, cat.slug, depth + 1);
+      return html;
+    }).join("");
+
+    const listHtml = rowsHtml(roots, "", 0);
+    const parentOptions = visible.filter((c) => !c.parent && !c.hidden)
+      .map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.title)}</option>`)
+      .join("");
+
+    const hiddenHtml = hidden.length
+      ? `<h3 class="section-title">Скрытые категории</h3>
+        <div class="cat-list" id="hiddenCatList">
+          ${hidden.map((c) => {
+            const parentCat = c.parent ? allBySlug.get(c.parent) : null;
+            const parentHidden = c.parent && !visibleSet.has(c.parent);
+            const reason = parentHidden
+              ? `скрыта вместе с родителем${parentCat ? ` «${parentCat.title}»` : ""}`
+              : "скрыта";
+            const actions = parentHidden
+              ? '<span class="sub">сначала верните родительскую</span>'
+              : '<button type="button" data-action="restore">Показать снова</button>';
+            return `<div class="cat-row cat-row--compact" data-slug="${escapeHtml(c.slug)}">
+              <div class="cat-row__main">
+                <div class="cat-row__title">${colorDotHtml(c.color)}${escapeHtml(c.title)}</div>
+                <div class="cat-row__meta">${escapeHtml(reason)}</div>
+              </div>
+              <div class="cat-row__actions">${actions}</div>
+            </div>`;
+          }).join("")}
+        </div>`
+      : "";
+
     el.main.innerHTML = `
       <div class="admin-main__header">
-        <div><h2>Категории</h2><div class="sub">${cats.length} видимых${hidden.length ? ", " + hidden.length + " скрыто" : ""}</div></div>
+        <div><h2>Категории и порядок</h2><div class="sub">${visible.length} видимых${hidden.length ? ", " + hidden.length + " скрыто" : ""} · порядок сохраняется в data/manifest.json</div></div>
       </div>
       <div class="card" style="margin-bottom:18px;">
         <h3 style="font-size:15px;">Добавить категорию</h3>
-        <div style="display:grid; grid-template-columns: 1fr 200px auto; gap:10px; margin-top:10px;">
+        <div class="cat-add-grid">
           <input type="text" id="newCatTitle" placeholder="Название категории">
-          <select id="newCatParent">
+          <select id="newCatParent" aria-label="Родительская категория">
             <option value="">— без родителя —</option>
-            ${cats.filter((c) => !c.parent).map((c) => `<option value="${c.slug}">${escapeHtml(c.title)}</option>`).join("")}
+            ${parentOptions}
           </select>
-          <button class="primary" id="addCatBtn">Добавить</button>
+          <select id="newCatColor" aria-label="Цвет заголовка на сайте">
+            ${colorOptionsHtml("")}
+          </select>
+          <button type="button" class="primary" id="addCatBtn">Добавить</button>
         </div>
         <label style="display:flex; gap:8px; align-items:center; margin-top:12px; font-size:13px; color:var(--text-1); cursor:pointer;">
           <input type="checkbox" id="newCatTemplated" checked style="width:auto;">
           Автосборка: достаточно написать название — строки «Куплю / Продам» соберутся сами
         </label>
       </div>
-      <table class="users-table">
-        <thead><tr><th>Название</th><th>Тип</th><th></th></tr></thead>
-        <tbody id="catsTbody"></tbody>
-      </table>
-      ${hidden.length ? `<h3 style="font-size:15px; margin-top:26px;">Скрытые категории</h3>
-      <table class="users-table"><tbody id="hiddenTbody">
-        ${hidden.map((c) => `<tr data-slug="${c.slug}">
-          <td>${escapeHtml(c.title)}</td>
-          <td style="text-align:right;"><button data-action="restore">Показать снова</button></td>
-        </tr>`).join("")}
-      </tbody></table>` : ""}
+      <div class="cat-order-hint">
+        <span>Порядок категорий: перетаскивайте строки за <strong>⋮⋮</strong> или используйте стрелки ↑ / ↓.
+        Изменения сразу сохраняются в репозиторий и применяются в меню и на сайте.</span>
+      </div>
+      ${listHtml ? `<div class="cat-list" id="catList">${listHtml}</div>` : `<div class="no-permission">Видимых категорий пока нет.</div>`}
+      ${hiddenHtml}
       <div class="card" style="margin-top:26px;">
         <h3 style="font-size:15px;">Экспорт (только для просмотра)</h3>
         <p class="sub" style="margin:6px 0 12px;">Все данные и так хранятся в репозитории — эта кнопка просто
           выгружает текущий срез для локальной проверки/бэкапа.</p>
-        <button id="exportBtn">Скачать копию (.json)</button>
+        <button type="button" id="exportBtn">Скачать копию (.json)</button>
       </div>`;
 
     document.getElementById("exportBtn").addEventListener("click", () => {
@@ -777,85 +1177,407 @@
       a.click();
     });
 
-    const tbody = document.getElementById("catsTbody");
-    tbody.innerHTML = cats
-      .map(
-        (c) => `<tr data-slug="${c.slug}">
-          <td>${c.parent ? "&nbsp;&nbsp;↳ " : ""}<span data-title>${escapeHtml(c.title)}</span></td>
-          <td>исходная/добавленная</td>
-          <td style="text-align:right; white-space:nowrap;">
-            <button data-action="rename">Переименовать</button>
-            <button data-action="hide" class="danger">Скрыть</button>
-          </td>
-        </tr>`
-      )
-      .join("");
+    const listEl = document.getElementById("catList");
+    if (listEl) wireCategoryList(listEl, u);
 
-    tbody.querySelectorAll("tr").forEach((tr) => {
-      const slug = tr.getAttribute("data-slug");
-      tr.querySelector('[data-action="rename"]').addEventListener("click", async () => {
+    const hiddenListEl = document.getElementById("hiddenCatList");
+    if (hiddenListEl) {
+      hiddenListEl.addEventListener("click", async (e) => {
+        const btn = e.target.closest('button[data-action="restore"]');
+        if (!btn) return;
+        const row = btn.closest(".cat-row");
+        const slug = row.getAttribute("data-slug");
         if (!requireGithub()) return;
-        const cur = tr.querySelector("[data-title]").textContent;
-        const next = prompt("Новое название категории:", cur);
-        if (next === null || !next.trim()) return;
-        const res = await PPOStore.renameCategory(slug, next.trim());
-        if (!res.ok) return toast(res.error, "error");
-        toast("Название обновлено", "success");
-        renderCategoriesManageView(u);
-        renderNav(u);
-      });
-      tr.querySelector('[data-action="hide"]').addEventListener("click", async () => {
-        if (!requireGithub()) return;
-        if (!confirm("Скрыть эту категорию со всего сайта и админки? Фразы внутри сохранятся, категорию можно будет восстановить.")) return;
-        const res = await PPOStore.removeCategory(slug);
-        if (!res.ok) return toast(res.error, "error");
-        toast("Категория скрыта", "success");
-        renderCategoriesManageView(u);
-        renderNav(u);
-      });
-    });
-
-    if (hidden.length) {
-      document.getElementById("hiddenTbody").querySelectorAll("tr").forEach((tr) => {
-        const slug = tr.getAttribute("data-slug");
-        tr.querySelector('[data-action="restore"]').addEventListener("click", async () => {
-          if (!requireGithub()) return;
+        await withBusyButton(btn, async () => {
           const res = await PPOStore.restoreCategory(slug);
           if (!res.ok) return toast(res.error, "error");
           toast("Категория возвращена", "success");
-          renderCategoriesManageView(u);
-          renderNav(u);
-        });
+          renderCategoriesManageView(user());
+          renderNav(user());
+        }, "Возвращаю…");
       });
     }
 
-    document.getElementById("addCatBtn").addEventListener("click", async (e) => {
+    const addBtn = document.getElementById("addCatBtn");
+    addBtn.addEventListener("click", async (e) => {
       if (!requireGithub()) return;
       const title = document.getElementById("newCatTitle").value;
       const parent = document.getElementById("newCatParent").value || null;
+      const color = document.getElementById("newCatColor").value || null;
+      const templated = document.getElementById("newCatTemplated").checked;
+      if (!title.trim()) return toast("Введите название категории.", "error");
       await withBusyButton(e.target, async () => {
-        const templated = document.getElementById("newCatTemplated").checked;
-        const res = await PPOStore.addCategory(title, parent, null, templated);
+        const res = await PPOStore.addCategory(title, parent, color, templated);
         if (!res.ok) return toast(res.error, "error");
         toast("Категория добавлена", "success");
-        renderCategoriesManageView(u);
-        renderNav(u);
-      });
+        renderCategoriesManageView(user());
+        renderNav(user());
+      }, "Добавляю…");
     });
   }
+
+  function clearCatDropMarkers(listEl) {
+    listEl.querySelectorAll(".cat-row").forEach((r) => r.classList.remove("drop-before", "drop-after"));
+  }
+
+  function wireCategoryList(listEl, u) {
+    let dragSlug = null;
+
+    listEl.addEventListener("mousedown", (e) => {
+      catHandlePressed = !!e.target.closest(".cat-row__handle");
+    });
+
+    listEl.addEventListener("dragstart", (e) => {
+      const row = e.target.closest(".cat-row");
+      if (!row || !catHandlePressed) {
+        e.preventDefault();
+        return;
+      }
+      dragSlug = row.getAttribute("data-slug");
+      row.classList.add("is-dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        try { e.dataTransfer.setData("text/plain", dragSlug); } catch (_) {}
+      }
+    });
+
+    listEl.addEventListener("dragend", () => {
+      dragSlug = null;
+      catHandlePressed = false;
+      clearCatDropMarkers(listEl);
+      const dragged = listEl.querySelector(".cat-row.is-dragging");
+      if (dragged) dragged.classList.remove("is-dragging");
+    });
+
+    listEl.addEventListener("dragleave", (e) => {
+      if (!e.relatedTarget || !listEl.contains(e.relatedTarget)) clearCatDropMarkers(listEl);
+    });
+
+    listEl.addEventListener("dragover", (e) => {
+      if (!dragSlug) return;
+      const row = e.target.closest(".cat-row");
+      if (!row) return;
+      if (row.getAttribute("data-slug") === dragSlug) {
+        clearCatDropMarkers(listEl);
+        return;
+      }
+      const srcRow = Array.from(listEl.querySelectorAll(".cat-row")).find((r) => r.getAttribute("data-slug") === dragSlug);
+      if (!srcRow || (srcRow.getAttribute("data-parent") || "") !== (row.getAttribute("data-parent") || "")) {
+        clearCatDropMarkers(listEl);
+        return;
+      }
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      const rect = row.getBoundingClientRect();
+      const after = e.clientY > rect.top + rect.height / 2;
+      clearCatDropMarkers(listEl);
+      row.classList.add(after ? "drop-after" : "drop-before");
+    });
+
+    listEl.addEventListener("drop", async (e) => {
+      if (!dragSlug) return;
+      const row = e.target.closest(".cat-row");
+      if (!row) return;
+      e.preventDefault();
+      const currentDrag = dragSlug;
+      const targetSlug = row.getAttribute("data-slug");
+      const targetParent = row.getAttribute("data-parent") || "";
+      const after = row.classList.contains("drop-after");
+      const srcRow = Array.from(listEl.querySelectorAll(".cat-row")).find((r) => r.getAttribute("data-slug") === currentDrag);
+      const cleanup = () => {
+        dragSlug = null;
+        catHandlePressed = false;
+        clearCatDropMarkers(listEl);
+        listEl.querySelectorAll(".cat-row.is-dragging").forEach((r) => r.classList.remove("is-dragging"));
+      };
+      if (!srcRow || (srcRow.getAttribute("data-parent") || "") !== targetParent || currentDrag === targetSlug) {
+        cleanup();
+        return;
+      }
+      const siblingRows = Array.from(listEl.querySelectorAll(".cat-row"))
+        .filter((r) => (r.getAttribute("data-parent") || "") === targetParent);
+      const beforeOrder = siblingRows.map((r) => r.getAttribute("data-slug"));
+      const nextOrder = beforeOrder.slice();
+      const fromIdx = nextOrder.indexOf(currentDrag);
+      if (fromIdx < 0) { cleanup(); return; }
+      nextOrder.splice(fromIdx, 1);
+      let insertAt = nextOrder.indexOf(targetSlug);
+      if (insertAt < 0) { cleanup(); return; }
+      if (after) insertAt += 1;
+      nextOrder.splice(insertAt, 0, currentDrag);
+      cleanup();
+      if (nextOrder.join("\n") === beforeOrder.join("\n")) return;
+      if (!requireGithub()) return;
+      const res = await PPOStore.reorderCategories(targetParent || null, nextOrder);
+      if (!res.ok) {
+        toast(res.error, "error");
+        return;
+      }
+      toast("Порядок категорий сохранён", "success");
+      renderCategoriesManageView(user());
+      renderNav(user());
+    });
+
+    listEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const row = btn.closest(".cat-row");
+      if (!row) return;
+      const slug = row.getAttribute("data-slug");
+      const action = btn.getAttribute("data-action");
+
+      if (action === "open") {
+        currentView = { type: "category", slug, slugPicked: true };
+        render();
+        return;
+      }
+      if (action === "edit") {
+        openEditCategoryModal(slug);
+        return;
+      }
+      if (action === "up" || action === "down") {
+        if (!requireGithub()) return;
+        await withBusyButton(btn, async () => {
+          const res = await PPOStore.moveCategory(slug, action);
+          if (!res.ok) return toast(res.error, "error");
+          toast(action === "up" ? "Категория перемещена выше" : "Категория перемещена ниже", "success");
+          renderCategoriesManageView(user());
+          renderNav(user());
+        }, "…");
+        return;
+      }
+      if (action === "hide") {
+        if (!requireGithub()) return;
+        const cat = allCatBySlug(slug);
+        const ok = await confirmDialog({
+          title: "Скрыть категорию?",
+          message: `Скрыть «${cat ? cat.title : slug}» со всего сайта и из админки? Записи внутри сохранятся, категорию можно будет вернуть.`,
+          confirmText: "Скрыть",
+          danger: true,
+        });
+        if (!ok) return;
+        await withBusyButton(btn, async () => {
+          const res = await PPOStore.removeCategory(slug);
+          if (!res.ok) return toast(res.error, "error");
+          toast("Категория скрыта", "success");
+          renderCategoriesManageView(user());
+          renderNav(user());
+        }, "Скрываю…");
+      }
+    });
+  }
+
+  function allCatBySlug(slug) {
+    return PPOStore.getAllCategoriesIncludingHidden().find((c) => c.slug === slug) || null;
+  }
+
+  function openEditCategoryModal(slug) {
+    const cat = PPOStore.getCategory(slug);
+    if (!cat) return;
+    const all = PPOStore.getAllCategoriesIncludingHidden();
+    const visibleRoots = PPOStore.getAllCategories().filter((c) => !c.parent && c.slug !== slug);
+    const hasChildren = all.some((c) => c.parent === slug);
+    const parentValue = cat.parent || "";
+    const currentParentIsVisibleRoot = !cat.parent || visibleRoots.some((c) => c.slug === cat.parent);
+    const parentOpts = `<option value="">— без родителя —</option>` + visibleRoots
+      .map((c) => `<option value="${escapeHtml(c.slug)}" ${parentValue === c.slug ? "selected" : ""}>${escapeHtml(c.title)}</option>`)
+      .join("");
+    openModal(`
+      <h3>Категория «${escapeHtml(cat.title)}»</h3>
+      <p class="sub">Служебный код (slug): <code>${escapeHtml(cat.slug)}</code>. Изменения сразу сохраняются в репозиторий.</p>
+      <div class="field">
+        <label for="editCatTitle">Название</label>
+        <input type="text" id="editCatTitle" value="${escapeHtml(cat.title)}">
+      </div>
+      <div class="field">
+        <label for="editCatParent">Родительская категория</label>
+        <select id="editCatParent" ${hasChildren ? "disabled" : ""}>
+          ${parentOpts}
+        </select>
+        ${hasChildren
+          ? '<p class="login-note" style="margin-top:6px;">У этой категории есть подкатегории — её нельзя вложить в другую категорию.</p>'
+          : (!currentParentIsVisibleRoot ? '<p class="login-note" style="margin-top:6px;">Текущий родитель скрыт — при сохранении без выбора категория станет корневой.</p>' : "")}
+      </div>
+      <div class="field">
+        <label for="editCatColor">Цвет заголовка на сайте</label>
+        <select id="editCatColor">${colorOptionsHtml(cat.color || "")}</select>
+      </div>
+      <div class="modal__footer">
+        <button type="button" id="cancelEditCat">Отмена</button>
+        <button type="button" class="primary" id="saveEditCat">Сохранить</button>
+      </div>
+    `, { focus: "#editCatTitle" });
+    document.getElementById("cancelEditCat").addEventListener("click", closeModal);
+    document.getElementById("saveEditCat").addEventListener("click", async (e) => {
+      if (!requireGithub()) return;
+      const title = document.getElementById("editCatTitle").value;
+      const parentSelect = document.getElementById("editCatParent");
+      const parent = hasChildren ? (cat.parent || null) : (parentSelect.value || null);
+      const color = document.getElementById("editCatColor").value || null;
+      await withBusyButton(e.target, async () => {
+        const res = await PPOStore.updateCategory(slug, { title, parent, color });
+        if (!res.ok) return toast(res.error, "error");
+        toast("Категория обновлена", "success");
+        closeModal();
+        renderCategoriesManageView(user());
+        renderNav(user());
+      }, "Сохраняю…");
+    });
+  }
+
+  // ---------- drafts overview ----------
+  function openDraftsModal() {
+    const u = user();
+    if (!u) return;
+    const slugs = PPOStore.listDraftSlugs();
+    if (!slugs.length) {
+      toast("Несохранённых черновиков нет", "success");
+      return;
+    }
+    const rows = slugs.map((slug) => {
+      const cat = PPOStore.getCategory(slug);
+      const canOpen = cat && (u.permissions.isSuper || PPOAuth.canAny(u, slug));
+      const entries = PPOStore.getEntries(slug).filter((it) => it.kind !== "blank").length;
+      return `<div class="draft-row" data-slug="${escapeHtml(slug)}">
+        <div class="draft-row__main">
+          <div class="draft-row__title">${escapeHtml(cat ? cat.title : slug)}</div>
+          <div class="draft-row__meta">${entries} запис${entries === 1 ? "ь" : "ей"} · черновик хранится в этом браузере</div>
+        </div>
+        <div class="draft-row__actions">
+          ${canOpen ? '<button type="button" data-action="open">Открыть</button>' : ""}
+          <button type="button" data-action="save" class="primary">Сохранить</button>
+          <button type="button" data-action="discard" class="danger">Отменить</button>
+        </div>
+      </div>`;
+    }).join("");
+    openModal(`
+      <h3>Несохранённые черновики</h3>
+      <p class="sub">Эти изменения пока есть только в вашем браузере. Сохранение отправит выбранную категорию одним коммитом в репозиторий.</p>
+      <div class="draft-list" id="draftList">${rows}</div>
+      <div class="modal__footer">
+        <button type="button" id="discardAllDrafts" class="danger">Отменить все</button>
+        <button type="button" id="saveAllDrafts" class="primary">Сохранить все</button>
+      </div>
+    `);
+
+    document.getElementById("draftList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const row = btn.closest(".draft-row");
+      const slug = row.getAttribute("data-slug");
+      const action = btn.getAttribute("data-action");
+      if (action === "open") {
+        closeModal();
+        currentView = { type: "category", slug, slugPicked: true };
+        render();
+        return;
+      }
+      if (action === "discard") {
+        const title = draftTitle(slug);
+        const ok = await confirmDialog({
+          title: "Отменить черновик?",
+          message: `Все несохранённые изменения в «${title}» будут потеряны.`,
+          confirmText: "Отменить изменения",
+          cancelText: "Оставить",
+          danger: true,
+        });
+        if (!ok) {
+          openDraftsModal();
+          return;
+        }
+        PPOStore.discardDraft(slug);
+        toast("Черновик отменён", "success");
+        renderNav(user());
+        if (currentView.type === "category" && currentView.slug === slug) renderCategoryView(user(), slug);
+        if (PPOStore.listDraftSlugs().length) openDraftsModal();
+        else closeModal();
+        return;
+      }
+      if (action === "save") {
+        if (!requireGithub()) return;
+        await withBusyButton(btn, async () => {
+          const res = await PPOStore.saveDraft(slug);
+          if (!res.ok) return toast(res.error, "error");
+          toast("Черновик сохранён в репозиторий", "success");
+          renderNav(user());
+          if (currentView.type === "category" && currentView.slug === slug) renderCategoryView(user(), slug);
+          if (PPOStore.listDraftSlugs().length) openDraftsModal();
+          else closeModal();
+        });
+      }
+    });
+
+    document.getElementById("discardAllDrafts").addEventListener("click", async () => {
+      const count = PPOStore.listDraftSlugs().length;
+      const ok = await confirmDialog({
+        title: "Отменить все черновики?",
+        message: `Будет отменено черновиков: ${count}. Это действие нельзя отменить.`,
+        confirmText: "Отменить все",
+        cancelText: "Оставить",
+        danger: true,
+      });
+      if (!ok) {
+        openDraftsModal();
+        return;
+      }
+      PPOStore.discardAllDrafts();
+      toast("Все черновики отменены", "success");
+      closeModal();
+      renderNav(user());
+      if (currentView.type === "category") renderCategoryView(user(), currentView.slug);
+    });
+
+    document.getElementById("saveAllDrafts").addEventListener("click", async (e) => {
+      if (!requireGithub()) return;
+      await withBusyButton(e.target, async () => {
+        const list = PPOStore.listDraftSlugs();
+        let saved = 0;
+        for (const slug of list) {
+          const res = await PPOStore.saveDraft(slug);
+          if (res.ok) saved += 1;
+          else toast(`«${draftTitle(slug)}»: ${res.error}`, "error");
+        }
+        if (saved) toast(`Сохранено черновиков: ${saved}`, "success");
+        renderNav(user());
+        if (currentView.type === "category") renderCategoryView(user(), currentView.slug);
+        if (PPOStore.listDraftSlugs().length) openDraftsModal();
+        else closeModal();
+      }, "Сохраняю все…");
+    });
+  }
+
+  function draftTitle(slug) {
+    const cat = PPOStore.getCategory(slug);
+    return cat ? cat.title : slug;
+  }
+
+  // ---------- global hotkeys ----------
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+      e.preventDefault();
+      if (el.modalRoot.innerHTML) return;
+      if (currentView.type === "category" && PPOStore.hasDraft(currentView.slug)) {
+        const btn = document.getElementById("saveDraftBtn");
+        if (btn) btn.click();
+      }
+    }
+  });
 
   // ---------- login ----------
   el.loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     el.loginError.style.display = "none";
-    const res = await PPOAuth.login(el.loginUsername.value, el.loginPassword.value);
-    if (!res.ok) {
-      el.loginError.textContent = res.error;
-      el.loginError.style.display = "block";
-      return;
-    }
-    currentView = { type: "welcome" };
-    render();
+    const submitBtn = el.loginForm.querySelector('button[type="submit"]');
+    await withBusyButton(submitBtn, async () => {
+      const res = await PPOAuth.login(el.loginUsername.value, el.loginPassword.value);
+      if (!res.ok) {
+        el.loginError.textContent = res.error;
+        el.loginError.style.display = "block";
+        return;
+      }
+      currentView = { type: "welcome" };
+      render();
+    }, "Вхожу…");
   });
 
   el.logoutBtn.addEventListener("click", () => {

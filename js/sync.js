@@ -48,10 +48,182 @@
     dataContent.insertBefore(frag, dataContent.firstChild);
   }
 
-  function rebuildAll() {
-    window.PPOStore.getAllCategoriesIncludingHidden().forEach(function (cat) {
+  var ALLOWED_COLOR_CLASSES = ["title--red", "title--yellow", "title--green", "title--orange"];
+  var ALLOWED_COLORS = { red: true, yellow: true, green: true, orange: true };
+  var HIDDEN_CLASS = "ppo-hidden";
+
+  function ensureHiddenStyle() {
+    if (document.getElementById("ppo-hidden-style")) return;
+    var style = document.createElement("style");
+    style.id = "ppo-hidden-style";
+    // Класс с !important, чтобы штатный поиск на сайте (он управляет
+    // style.display у .data) не мог случайно показать скрытую категорию.
+    style.textContent = "." + HIDDEN_CLASS + "{display:none !important;}";
+    document.head.appendChild(style);
+  }
+
+  function findTopLevelContainer() {
+    var blocks = document.querySelectorAll('[id^="data-block-"]');
+    for (var i = 0; i < blocks.length; i++) {
+      if (!blocks[i].parentElement.closest('[id^="data-block-"]')) return blocks[i].parentNode;
+    }
+    return document.getElementById("tab1") || document.body;
+  }
+
+  function createCategoryBlock(cat) {
+    var block = document.createElement("div");
+    block.className = "data collapse";
+    block.id = "data-block-" + cat.slug;
+    block.setAttribute("data-ppo-dynamic", "1");
+
+    var title = document.createElement("div");
+    title.className = "title title--active";
+    title.innerHTML = '<div class="wrapper title__wrapper"><span class="title-cross"></span><h2 class="title-text"></h2></div>';
+    title.querySelector(".title-text").textContent = cat.title;
+
+    var content = document.createElement("div");
+    content.className = "content content--active";
+    content.innerHTML = '<div class="wrapper"><div class="data__content"></div></div>';
+
+    block.appendChild(title);
+    block.appendChild(content);
+
+    // Оригинальный scripts/script.js вешает обработчик сворачивания только на
+    // блоки, существующие в момент DOMContentLoaded. Для новых категорий,
+    // созданных из админки, вешаем такой же обработчик сами.
+    title.addEventListener("click", function () {
+      content.classList.toggle("content--active");
+      title.classList.toggle("title--active");
+    });
+    return block;
+  }
+
+  function ensureCategoryBlocks(categories) {
+    var bySlug = {};
+    categories.forEach(function (c) { bySlug[c.slug] = c; });
+    var building = {};
+    function ensure(cat) {
+      var existing = document.getElementById("data-block-" + cat.slug);
+      if (existing) return existing;
+      if (building[cat.slug]) return null;
+      building[cat.slug] = true;
+      var block = createCategoryBlock(cat);
+      var placed = false;
+      var parentCat = cat.parent ? bySlug[cat.parent] : null;
+      if (parentCat) {
+        var parentBlock = ensure(parentCat);
+        if (parentBlock) {
+          var wrapper = parentBlock.querySelector(":scope > div.content > div.wrapper");
+          if (wrapper) {
+            wrapper.appendChild(block);
+            placed = true;
+          }
+        }
+      }
+      if (!placed) findTopLevelContainer().appendChild(block);
+      return block;
+    }
+    categories.forEach(function (c) { ensure(c); });
+  }
+
+  function applyCategoryMeta(cat, hidden) {
+    var block = document.getElementById("data-block-" + cat.slug);
+    if (!block) return;
+    var title = block.querySelector(":scope > div.title");
+    if (title) {
+      var titleText = title.querySelector(".title-text");
+      if (titleText) titleText.textContent = cat.title;
+      ALLOWED_COLOR_CLASSES.forEach(function (cls) { title.classList.remove(cls); });
+      if (cat.color && ALLOWED_COLORS[cat.color]) title.classList.add("title--" + cat.color);
+    }
+    block.classList.toggle(HIDDEN_CLASS, !!hidden);
+  }
+
+  function reorderBlocksInSlots(desiredBlocks) {
+    var blocks = desiredBlocks.filter(function (b) { return !!b; });
+    if (blocks.length < 2) return;
+    // На сайте блоки верхнего уровня могут лежать в разных контейнерах
+    // (например, из-за лишнего закрывающего тега в исходной вёрстке часть
+    // блоков оказывается прямыми детьми .tabs__content, а часть — #tab1).
+    // Поэтому слоты для перестановки собираем по всему документу в его
+    // текущем порядке — так порядок категорий всё равно применяется целиком.
+    var current = Array.prototype.slice.call(document.querySelectorAll('[id^="data-block-"]'))
+      .filter(function (el) { return blocks.indexOf(el) !== -1; });
+    if (current.length !== blocks.length) return;
+    var markers = current.map(function (el) {
+      var m = document.createComment("ppo-slot");
+      var parent = el.parentNode;
+      parent.insertBefore(m, el);
+      parent.removeChild(el);
+      return { marker: m, parent: parent };
+    });
+    for (var i = 0; i < blocks.length; i++) {
+      var slot = markers[i];
+      if (slot && slot.marker.parentNode === slot.parent) {
+        slot.parent.insertBefore(blocks[i], slot.marker);
+      } else {
+        document.body.appendChild(blocks[i]);
+      }
+    }
+    markers.forEach(function (slot) {
+      if (slot.marker.parentNode) slot.marker.parentNode.removeChild(slot.marker);
+    });
+  }
+
+  function applyCategoryOrder(categories) {
+    var bySlug = {};
+    categories.forEach(function (c) { bySlug[c.slug] = c; });
+    var roots = categories.filter(function (c) { return !c.parent || !bySlug[c.parent]; });
+    var rootBlocks = roots.map(function (c) { return document.getElementById("data-block-" + c.slug); }).filter(function (b) {
+      return b && b.parentElement && !b.parentElement.closest('[id^="data-block-"]');
+    });
+    if (rootBlocks.length > 1) reorderBlocksInSlots(rootBlocks);
+
+    categories.forEach(function (cat) {
+      var children = categories.filter(function (c) { return c.parent === cat.slug && c.slug !== cat.slug; });
+      if (!children.length) return;
+      var groups = [];
+      children.forEach(function (c) {
+        var b = document.getElementById("data-block-" + c.slug);
+        if (!b || !b.parentNode) return;
+        var group = groups.find(function (g) { return g.parent === b.parentNode; });
+        if (!group) {
+          group = { parent: b.parentNode, blocks: [] };
+          groups.push(group);
+        }
+        group.blocks.push(b);
+      });
+      groups.forEach(function (g) {
+        if (g.blocks.length > 1) reorderBlocksInSlots(g.blocks);
+      });
+    });
+  }
+
+  function applyManifestToSite() {
+    ensureHiddenStyle();
+    var categories = window.PPOStore.getAllCategoriesIncludingHidden();
+    var bySlug = {};
+    categories.forEach(function (c) { bySlug[c.slug] = c; });
+    function effectiveHidden(cat) {
+      var seen = {};
+      var cur = cat;
+      while (cur && !seen[cur.slug]) {
+        seen[cur.slug] = true;
+        if (cur.hidden) return true;
+        cur = cur.parent ? bySlug[cur.parent] : null;
+      }
+      return false;
+    }
+    ensureCategoryBlocks(categories);
+    categories.forEach(function (cat) {
+      applyCategoryMeta(cat, effectiveHidden(cat));
       rebuildCategory(cat.slug);
     });
+    applyCategoryOrder(categories);
+  }
+
+  function rebuildAll() {
+    applyManifestToSite();
   }
 
   function updateFooterAuthPill() {

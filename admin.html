@@ -12,11 +12,12 @@
 <header class="topbar">
   <div class="wrap topbar__inner">
     <div class="brand">Таблица ППО <small>Админка</small></div>
-    <nav style="display:flex; gap:10px; align-items:center;">
-      <a href="index.html" style="font-size:13px; color:var(--text-1);">← На сайт</a>
+    <nav class="topbar__nav">
+      <a href="index.html" class="topbar__link">← На сайт</a>
+      <button id="draftsBtn" type="button" class="pill warn clickable" style="display:none;" title="Несохранённые черновики"></button>
       <span id="githubStatus"></span>
       <span id="whoami" class="pill accent" style="display:none;"></span>
-      <button id="logoutBtn" style="display:none;">Выйти</button>
+      <button id="logoutBtn" type="button" style="display:none;">Выйти</button>
     </nav>
   </div>
 </header>

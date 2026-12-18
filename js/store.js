@@ -58,11 +58,33 @@
       return null;
     }
   }
-  function persistDraft(slug) {
+  function writeDraftStorage(slug) {
     localStorage.setItem(draftKey(slug), JSON.stringify(draftCache[slug]));
   }
   function clearDraftStorage(slug) {
     localStorage.removeItem(draftKey(slug));
+  }
+
+  // Если после очередной правки черновик снова совпадает с сохранённым
+  // состоянием — убираем его совсем, чтобы не висела «несохранённая» метка.
+  function afterDraftChange(slug) {
+    const base = categoryDataCache[slug] || { template: null, blocks: [] };
+    if (JSON.stringify(draftCache[slug]) === JSON.stringify(base)) {
+      discardDraft(slug);
+    } else {
+      writeDraftStorage(slug);
+    }
+  }
+
+  function isEffectivelyHidden(cat, bySlug) {
+    const seen = {};
+    let cur = cat;
+    while (cur && !seen[cur.slug]) {
+      seen[cur.slug] = true;
+      if (cur.hidden) return true;
+      cur = cur.parent ? bySlug[cur.parent] : null;
+    }
+    return false;
   }
 
   async function init() {
@@ -81,11 +103,22 @@
           if (stored) draftCache[c.slug] = stored;
         })
       );
+      Object.keys(draftCache).forEach((slug) => {
+        const base = categoryDataCache[slug] || { template: null, blocks: [] };
+        if (JSON.stringify(draftCache[slug]) === JSON.stringify(base)) {
+          delete draftCache[slug];
+          clearDraftStorage(slug);
+        }
+      });
     })();
     return initPromise;
   }
 
-  function getAllCategories() { return categories.filter((c) => !c.hidden); }
+  function getAllCategories() {
+    const bySlug = {};
+    categories.forEach((c) => { bySlug[c.slug] = c; });
+    return categories.filter((c) => !isEffectivelyHidden(c, bySlug));
+  }
   function getAllCategoriesIncludingHidden() { return categories.slice(); }
   function getCategory(slug) { return categories.find((c) => c.slug === slug) || null; }
 
@@ -238,6 +271,163 @@
       `Админка: восстановлена категория «${slug}»`);
   }
 
+  // ---------- порядок категорий и их настройки (manifest.json) ----------
+  function buildCategoryTree(list) {
+    const nodes = new Map();
+    list.forEach((c) => nodes.set(c.slug, { cat: c, children: [] }));
+    const roots = [];
+    list.forEach((c) => {
+      const node = nodes.get(c.slug);
+      const parent = c.parent && c.parent !== c.slug ? nodes.get(c.parent) : null;
+      if (parent) parent.children.push(node);
+      else roots.push(node);
+    });
+    const reachable = new Set();
+    function mark(node) {
+      if (reachable.has(node)) return;
+      reachable.add(node);
+      node.children.forEach(mark);
+    }
+    roots.forEach(mark);
+    // На случай битых данных с циклом в parent — вытаскиваем такие узлы в корень
+    list.forEach((c) => {
+      const node = nodes.get(c.slug);
+      if (!reachable.has(node)) {
+        const parent = c.parent && c.parent !== c.slug ? nodes.get(c.parent) : null;
+        if (parent) parent.children = parent.children.filter((n) => n !== node);
+        roots.push(node);
+        mark(node);
+      }
+    });
+    return { roots, nodes };
+  }
+
+  function flattenCategoryTree(tree) {
+    const out = [];
+    function visit(node) {
+      out.push(node.cat);
+      node.children.forEach(visit);
+    }
+    tree.roots.forEach(visit);
+    return out;
+  }
+
+  function findSiblingArray(arr, slug) {
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i].cat.slug === slug) return { arr, idx: i };
+      const inner = findSiblingArray(arr[i].children, slug);
+      if (inner) return inner;
+    }
+    return null;
+  }
+
+  function cloneCategories(list) {
+    return list.map((c) => Object.assign({}, c));
+  }
+
+  async function moveCategory(slug, direction) {
+    if (direction !== "up" && direction !== "down") {
+      return { ok: false, error: "Неизвестное направление перемещения." };
+    }
+    const preTree = buildCategoryTree(cloneCategories(categories));
+    const preFound = findSiblingArray(preTree.roots, slug);
+    if (!preFound) return { ok: false, error: "Категория не найдена." };
+    const hiddenFlag = !!preFound.arr[preFound.idx].cat.hidden;
+    const step = direction === "up" ? -1 : 1;
+    let preJ = preFound.idx + step;
+    while (preJ >= 0 && preJ < preFound.arr.length && !!preFound.arr[preJ].cat.hidden !== hiddenFlag) preJ += step;
+    if (preJ < 0 || preJ >= preFound.arr.length) {
+      return { ok: false, error: "Дальше переместить нельзя." };
+    }
+    return commitManifest((list) => {
+      const tree = buildCategoryTree(cloneCategories(list));
+      const found = findSiblingArray(tree.roots, slug);
+      if (!found) return list;
+      const flag = !!found.arr[found.idx].cat.hidden;
+      let j = found.idx + step;
+      while (j >= 0 && j < found.arr.length && !!found.arr[j].cat.hidden !== flag) j += step;
+      if (j < 0 || j >= found.arr.length) return list;
+      const tmp = found.arr[found.idx];
+      found.arr[found.idx] = found.arr[j];
+      found.arr[j] = tmp;
+      return flattenCategoryTree(tree);
+    }, `Админка: перемещена категория «${slug}»`);
+  }
+
+  async function reorderCategories(parentSlug, orderedSlugs) {
+    if (!Array.isArray(orderedSlugs) || orderedSlugs.length === 0) {
+      return { ok: false, error: "Пустой список категорий." };
+    }
+    return commitManifest((list) => {
+      const tree = buildCategoryTree(cloneCategories(list));
+      let siblings;
+      if (!parentSlug) {
+        siblings = tree.roots;
+      } else {
+        const parentNode = tree.nodes.get(parentSlug);
+        if (!parentNode) return list;
+        siblings = parentNode.children;
+      }
+      const rank = new Map();
+      orderedSlugs.forEach((s, i) => rank.set(s, i));
+      const listed = siblings.filter((n) => rank.has(n.cat.slug));
+      const sorted = listed.slice().sort((a, b) => rank.get(a.cat.slug) - rank.get(b.cat.slug));
+      let k = 0;
+      const next = siblings.map((n) => (rank.has(n.cat.slug) ? sorted[k++] : n));
+      if (!parentSlug) tree.roots = next;
+      else tree.nodes.get(parentSlug).children = next;
+      return flattenCategoryTree(tree);
+    }, parentSlug ? "Админка: изменён порядок подкатегорий" : "Админка: изменён порядок категорий");
+  }
+
+  async function updateCategory(slug, updates) {
+    updates = updates || {};
+    const bySlug = new Map(categories.map((c) => [c.slug, c]));
+    const currentCat = bySlug.get(slug);
+    if (!currentCat) return { ok: false, error: "Категория не найдена." };
+    const hasTitle = Object.prototype.hasOwnProperty.call(updates, "title");
+    const title = hasTitle ? String(updates.title || "").trim() : currentCat.title;
+    if (hasTitle && !title) return { ok: false, error: "Название не может быть пустым." };
+    const hasParent = Object.prototype.hasOwnProperty.call(updates, "parent");
+    const parent = hasParent ? (updates.parent || null) : (currentCat.parent || null);
+    const currentParent = currentCat.parent || null;
+    if (hasParent && parent && parent !== currentParent) {
+      if (parent === slug) return { ok: false, error: "Категория не может быть родителем сама себе." };
+      const parentCat = bySlug.get(parent);
+      if (!parentCat) return { ok: false, error: "Родительская категория не найдена." };
+      if (parentCat.parent) return { ok: false, error: "Родителем может быть только корневая категория." };
+      if (categories.some((c) => c.parent === slug)) {
+        return { ok: false, error: "Нельзя вложить категорию, у которой уже есть подкатегории." };
+      }
+    }
+    const hasColor = Object.prototype.hasOwnProperty.call(updates, "color");
+    const color = hasColor ? (updates.color || null) : (currentCat.color || null);
+    return commitManifest((list) => {
+      const tree = buildCategoryTree(cloneCategories(list));
+      const node = tree.nodes.get(slug);
+      if (!node) return list;
+      const oldParent = node.cat.parent || null;
+      if (hasTitle) node.cat.title = title;
+      if (hasColor) node.cat.color = color;
+      if (hasParent && oldParent !== parent) {
+        const found = findSiblingArray(tree.roots, slug);
+        if (found) found.arr.splice(found.idx, 1);
+        node.cat.parent = parent;
+        if (parent) {
+          const parentNode = tree.nodes.get(parent);
+          if (parentNode && parentNode !== node) parentNode.children.push(node);
+          else {
+            node.cat.parent = null;
+            tree.roots.push(node);
+          }
+        } else {
+          tree.roots.push(node);
+        }
+      }
+      return flattenCategoryTree(tree);
+    }, hasTitle ? `Админка: изменена категория «${title}»` : `Админка: изменены настройки категории «${slug}»`);
+  }
+
   // ---------- черновик: локальные операции над содержимым категории (без сети) ----------
   function stageAddEntry(slug, name) {
     name = String(name || "").trim();
@@ -245,7 +435,7 @@
     if (!name) return { ok: false, error: "Введите название." };
     const draft = ensureDraft(slug);
     draft.blocks = draft.blocks.concat([{ type: "entry", value: name }]);
-    persistDraft(slug);
+    afterDraftChange(slug);
     return { ok: true };
   }
 
@@ -258,7 +448,7 @@
     if (!blocks[idx] || blocks[idx].type !== "entry") return { ok: false, error: "Запись не найдена." };
     blocks[idx] = { type: "entry", value: newName };
     draft.blocks = blocks;
-    persistDraft(slug);
+    afterDraftChange(slug);
     return { ok: true };
   }
 
@@ -267,7 +457,7 @@
     if (hasTemplate(slug)) return { ok: true };
     const draft = ensureDraft(slug);
     draft.template = defaultTemplate();
-    persistDraft(slug);
+    afterDraftChange(slug);
     return { ok: true };
   }
 
@@ -276,7 +466,7 @@
     if (!text) return { ok: false, error: "Текст не может быть пустым." };
     const draft = ensureDraft(slug);
     draft.blocks = draft.blocks.concat([{ type: "line", text }]);
-    persistDraft(slug);
+    afterDraftChange(slug);
     return { ok: true };
   }
 
@@ -289,14 +479,14 @@
     if (!blocks[idx] || blocks[idx].type !== "line") return { ok: false, error: "Строка не найдена." };
     blocks[idx] = { type: "line", text: newText };
     draft.blocks = blocks;
-    persistDraft(slug);
+    afterDraftChange(slug);
     return { ok: true };
   }
 
   function stageAddBlank(slug) {
     const draft = ensureDraft(slug);
     draft.blocks = draft.blocks.concat([{ type: "line", text: "" }]);
-    persistDraft(slug);
+    afterDraftChange(slug);
     return { ok: true };
   }
 
@@ -317,7 +507,7 @@
       `Продам ${description}. Цена: ${amount}.`,
     ];
     draft.blocks = draft.blocks.concat(texts.map((text) => ({ type: "line", text })));
-    persistDraft(slug);
+    afterDraftChange(slug);
     return { ok: true };
   }
 
@@ -325,10 +515,62 @@
     const idx = parseInt(id, 10);
     const draft = ensureDraft(slug);
     const blocks = draft.blocks.slice();
+    if (!Number.isInteger(idx) || idx < 0 || idx >= blocks.length) {
+      return { ok: false, error: "Запись не найдена." };
+    }
     blocks.splice(idx, 1);
     draft.blocks = blocks;
-    persistDraft(slug);
+    afterDraftChange(slug);
     return { ok: true };
+  }
+
+  function stageMoveBlock(slug, id, direction) {
+    const idx = parseInt(id, 10);
+    const draft = ensureDraft(slug);
+    const blocks = draft.blocks.slice();
+    const target = idx + (direction === "up" ? -1 : 1);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= blocks.length || target < 0 || target >= blocks.length) {
+      return { ok: false, error: "Дальше переместить нельзя." };
+    }
+    const tmp = blocks[idx];
+    blocks[idx] = blocks[target];
+    blocks[target] = tmp;
+    draft.blocks = blocks;
+    afterDraftChange(slug);
+    return { ok: true };
+  }
+
+  function stageReorderBlocks(slug, orderedIds) {
+    if (!Array.isArray(orderedIds)) return { ok: false, error: "Некорректный порядок записей." };
+    const draft = ensureDraft(slug);
+    const blocks = draft.blocks;
+    if (orderedIds.length !== blocks.length) {
+      return { ok: false, error: "Список изменился — обновите категорию и повторите." };
+    }
+    const seen = new Set();
+    const next = [];
+    for (const rawId of orderedIds) {
+      const idx = parseInt(rawId, 10);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= blocks.length || seen.has(idx)) {
+        return { ok: false, error: "Некорректный порядок записей." };
+      }
+      seen.add(idx);
+      next.push(blocks[idx]);
+    }
+    draft.blocks = next;
+    afterDraftChange(slug);
+    return { ok: true };
+  }
+
+  function listDraftSlugs() {
+    return Object.keys(draftCache);
+  }
+
+  function discardAllDrafts() {
+    Object.keys(draftCache).forEach((slug) => {
+      delete draftCache[slug];
+      clearDraftStorage(slug);
+    });
   }
 
   // ---------- сохранение черновика: один коммит на всю накопленную пачку ----------
@@ -369,6 +611,9 @@
     renameCategory,
     removeCategory,
     restoreCategory,
+    moveCategory,
+    reorderCategories,
+    updateCategory,
     stageAddEntry,
     stageEditEntry,
     stageAddRawLine,
@@ -377,6 +622,10 @@
     stageAddBlank,
     stageAddPair,
     stageDeleteBlock,
+    stageMoveBlock,
+    stageReorderBlocks,
+    listDraftSlugs,
+    discardAllDrafts,
     exportAll,
     slugify,
   };
