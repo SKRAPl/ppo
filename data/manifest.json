@@ -3,7 +3,7 @@
     "slug": "otkazy",
     "title": "Отказы",
     "parent": null,
-    "color": null
+    "color": "red"
   },
   {
     "slug": "poleznoe",
