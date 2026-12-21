@@ -38,7 +38,7 @@
     var frag = document.createDocumentFragment();
     rawItems.forEach(function (text) {
       var div = document.createElement("div");
-      div.className = "data__item";
+      div.className = text ? "data__item" : "data__item data__item--spacer";
       var span = document.createElement("span");
       span.className = "data__item-text";
       if (text) span.textContent = text;
@@ -244,7 +244,7 @@
   function bindClickToCopyDelegated() {
     document.addEventListener("click", function (e) {
       var item = e.target.closest(".data__item");
-      if (!item) return;
+      if (!item || item.classList.contains("data__item--spacer")) return;
       var textEl = item.querySelector(".data__item-text") || item.querySelector(".data__item-text1");
       if (!textEl) return;
       navigator.clipboard.writeText(textEl.innerText).catch(function () {});
@@ -303,7 +303,7 @@
       } else {
         // Строки без названия в кавычках: "Куплю любой а/м. Бюджет: ..." —
         // вставляем метку сразу после слова а/м / мотоцикл / лодка / вертолет
-        const m = /(а\/м|мотоцикл[а-яё]*|лodк[а-яё]*|вертолет[а-яё]*)/i.exec(currentValue);
+        const m = /(а\/м|мотоцикл[а-яё]*|лодк[а-яё]*|вертолет[а-яё]*)/i.exec(currentValue);
         if (m) {
           const end = m.index + m[0].length;
           const rest = currentValue.slice(end).replace(/^\s*(FT|DT|ET)(?![A-Za-z])/, "");
@@ -439,13 +439,13 @@
 
     document.addEventListener("contextmenu", (e) => {
       const item = e.target.closest(".data__item");
-      if (!item) return;
+      if (!item || item.classList.contains("data__item--spacer")) return;
       e.preventDefault();
       openEditor(item);
     });
     document.addEventListener("dblclick", (e) => {
       const item = e.target.closest(".data__item");
-      if (!item) return;
+      if (!item || item.classList.contains("data__item--spacer")) return;
       openEditor(item);
     });
     document.addEventListener("keydown", (e) => {
@@ -461,6 +461,8 @@
       .then(function () {
         rebuildAll();
         updateFooterAuthPill();
+        window.__ppoSynced = true;
+        document.dispatchEvent(new CustomEvent("ppo:synced"));
       })
       .catch(function (e) {
         console.error("PPO: не удалось загрузить данные из репозитория:", e);

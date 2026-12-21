@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="styles/style.css?v=5">
+<link rel="stylesheet" href="styles/style.css?v=8">
 <title>Таблица ППО | RMRP - Криминальная Москва</title>
 <link rel="icon" type="image/x-icon" href="https://yt3.googleusercontent.com/ifTgqwJIoADgAxd0SlXFiCEf2NHt-9cfNDhvMWaFjOOBHKi6O_Nfk8TQzjbjbo1SWqTZFD7Z3Ko=s900-c-k-c0x00ffffff-no-rj">
 <meta name="description" content="Обновленные таблицы от PolkaX (Алексей Накано)">
@@ -16,6 +16,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://skrapl.github.io/TABLE-PPO/">
 <meta property="og:type" content="website">
+<script>
+    try {
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.classList.add('light-theme');
+        }
+    } catch (e) {}
+</script>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript" >
    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -34,29 +41,69 @@
 </head>
 
 <body>
-    <!-- Кнопка переключения темы -->
-    <button id="theme-toggle" class="theme-toggle-btn" title="Переключить тему">
-        <span class="theme-icon">🌙</span>
-    </button>
-    
     <div class="tabs">
-        <div class="wrapper">
-            <div class="tabs__header">
-                <button class="tabs__header-item tabs__header-item--active" data-tab="tab1"> Таблица ППО «Тверской» </button>
-                
+        <header class="site-header">
+            <div class="site-header__inner wrapper">
+                <a class="site-brand" href="index.html" aria-label="Таблица ППО — на главную">
+                    <span class="site-brand__mark">ППО</span>
+                    <span class="site-brand__text">
+                        <strong>Таблица ППО</strong>
+                        <small>RMRP · Криминальная Москва</small>
+                    </span>
+                </a>
+
                 <div class="search-wrapper">
-                    <input type="text" id="searchInput" class="search-box" placeholder="Поиск по таблице...">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                    <input type="text" id="searchInput" class="search-box" placeholder="Поиск по таблице..." autocomplete="off" aria-label="Поиск по таблице">
+                    <button type="button" id="searchClear" class="search-clear" title="Очистить поиск" aria-label="Очистить поиск" hidden>✕</button>
                 </div>
-                
-                <a href="https://forum.rmrp.ru/threads/moskva-live-pravila-podachi-objavlenij-ppo.83023/" target="_blank" rel="noopener"><button class="tabs__header-item" data-tab="tab1" > Форум ППО </button></a>
+
+                <div class="site-actions">
+                    <a class="site-action site-action--forum" href="https://forum.rmrp.ru/threads/moskva-live-pravila-podachi-objavlenij-ppo.83023/" target="_blank" rel="noopener" aria-label="Форум ППО">
+                        <span class="site-action__label">Форум ППО</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
+                    </a>
+                    <button id="theme-toggle" class="theme-toggle-btn" type="button" title="Переключить тему" aria-label="Переключить тему">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
             </div>
-        
+        </header>
+
+        <div class="wrapper tabs__wrapper">
+            <section class="page-head">
+                <div class="page-head__inner">
+                    <div class="page-head__text">
+                        <p class="page-eyebrow">Актуальные объявления</p>
+                        <h1 class="page-title">Таблица ППО «Тверской»</h1>
+                        <p class="page-subtitle">Нажмите на объявление, чтобы скопировать его. Правый клик или двойной клик открывает редактор фразы.</p>
+                    </div>
+                    <div class="page-stats" aria-label="Статистика">
+                        <div class="stat"><strong id="ppoCategoryCount">—</strong><span id="ppoCategoryLabel">категорий</span></div>
+                        <div class="stat"><strong id="ppoItemCount">—</strong><span id="ppoItemLabel">объявлений</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <nav class="category-nav" id="categoryNav" aria-label="Быстрый переход к категории"></nav>
+
+            <div class="search-status" id="searchStatus" hidden>
+                <span id="searchStatusText"></span>
+            </div>
+
+            <div class="search-empty" id="searchEmpty" hidden>
+                <strong>Ничего не найдено</strong>
+                <p>Попробуйте изменить запрос или сбросить поиск.</p>
+                <button type="button" class="btn-reset" id="searchReset">Сбросить поиск</button>
+            </div>
+
             <div class="tabs__content">
-                <div class="tabs__item tabs__item--active" id="tab1"><section class="legend collapse">
+                <main class="tabs__item tabs__item--active" id="tab1">
+<section class="legend collapse">
     <div class="title">
         <div class="wrapper title__wrapper">
             <span class="title-cross"></span>
-            <h2 class="title-text">Информация</h2>
+            <h2 class="title-text">Информация и правила</h2>
         </div>
     </div>
 
@@ -81,7 +128,7 @@
                 </div>
                 <div class="legend__item">
                     <div class="legend__item-background"></div>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="legend__brands">
                         <p class="legend__item-text">
                             <strong>Наименования брендов:</strong> <br> <br>
                             Gucci - ГЧ, G <br>
@@ -608,7 +655,6 @@
             </div>
         </div>
     </div>
-</div>
 
                                                 <!-- Реликвии начало -->
 <div class="data collapse" id="data-block-relikvii">
@@ -721,8 +767,11 @@
 </div>
                                                 <!-- Бизнесы конец -->
                                                 
+                </main>
+            </div>
+        </div>
+    </div>
                                                 <!-- Низ страницы -->
-</main>
     <footer class="footer">
         <div class="wrapper">
             <div class="footer__wrapper">
@@ -772,117 +821,94 @@
                 </div>
                 <div class="footer__item">
                     <span class="footer__subtitle">Нужна помощь?</span>
-                    <div class="footer__list">
-                        <div class="footer__list-item">
-                            <a href="https://discordapp.com/users/321279566490501120" target="_blank" rel="noopener">
-                                <img src="https://img.icons8.com/?size=100&id=61604&format=png&color=000000" width="45" height="45" alt="discord">
-                            </a>
-                            <a href="https://t.me/+ILG-Z6dI49Q4N2Ji" target="_blank" rel="noopener">
-                                <img src="https://img.icons8.com/?size=100&id=114954&format=png&color=000000" width="45" height="45" alt="telegram">
-                            </a>
-                        </div>
+                    <div class="footer__socials">
+                        <a class="footer__social" href="https://discordapp.com/users/321279566490501120" target="_blank" rel="noopener" aria-label="Discord" title="Discord">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.249a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.036 19.74 19.74 0 0 0-4.885 1.515.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                        </a>
+                        <a class="footer__social" href="https://t.me/+ILG-Z6dI49Q4N2Ji" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                        </a>
                     </div>
                 </div>
             </div>
+            <div class="footer__bottom">
+                <span>© 2026 Таблица ППО</span>
+                <span>RMRP · Криминальная Москва</span>
+            </div>
         </div>
     </footer>
-</body>
 
-<!-- Уведомление -->
-<div id="update-notice" style="
-  display: none;
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(60, 60, 60, 0.95);
-  color: white;
-  padding: 12px 20px;
-  border-radius: 8px;
-  font-family: sans-serif;
-  font-size: 14px;
-  z-index: 9999;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-  animation: fadein 0.4s ease-out;
-  align-items: center;
-  gap: 12px;
-">
-  <span>Сайт был обновлён. Изменения применены.</span>
-  <button id="close-notice" style="
-    background: transparent;
-    border: none;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-    line-height: 1;
-  " title="Закрыть уведомление">✖</button>
-</div>
+    <button type="button" id="scrollTop" class="scroll-top" title="Наверх" aria-label="Наверх">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
+    </button>
 
-<script>
-  let currentBuild = null;
+    <!-- Уведомление об обновлении -->
+    <div id="update-notice" class="update-notice" style="display: none;">
+        <span>Сайт был обновлён. Изменения применены.</span>
+        <button id="close-notice" type="button" title="Закрыть уведомление" aria-label="Закрыть уведомление">✕</button>
+    </div>
 
-  async function checkBuild() {
-    try {
-      const res = await fetch('/build.json', { cache: "no-cache" });
-      const data = await res.json();
+    <div id="ppoToast" class="ppo-toast" role="status" aria-live="polite"></div>
 
-      if (currentBuild === null) {
-        currentBuild = data.buildId;
-      } else if (currentBuild !== data.buildId) {
-        localStorage.setItem("siteUpdated", "true");
-        location.reload();
-      }
-    } catch (e) {
-      console.warn('Could not check build.json:', e);
-    }
-  }
+    <script>
+      let currentBuild = null;
 
-  setInterval(checkBuild, 5000);
+      async function checkBuild() {
+        try {
+          const res = await fetch('build.json', { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
 
-  // После перезагрузки показать уведомление
-  window.addEventListener("load", () => {
-    if (localStorage.getItem("siteUpdated") === "true") {
-      localStorage.removeItem("siteUpdated");
-      const notice = document.getElementById("update-notice");
-      const closeBtn = document.getElementById("close-notice");
-
-      notice.style.display = "flex";
-
-      // Закрытие по кнопке ✖
-      closeBtn.addEventListener("click", () => {
-        notice.style.opacity = "0";
-        setTimeout(() => notice.remove(), 300);
-      });
-
-      // Автоматическое скрытие через 5 секунд
-      setTimeout(() => {
-        if (notice) {
-          notice.style.opacity = "0";
-          setTimeout(() => notice.remove(), 300);
+          if (currentBuild === null) {
+            currentBuild = data.buildId;
+          } else if (currentBuild !== data.buildId) {
+            localStorage.setItem('siteUpdated', 'true');
+            location.reload();
+          }
+        } catch (e) {
+          console.warn('Could not check build.json:', e);
         }
-      }, 5000);
-    }
-  });
-</script>
+      }
 
-<style>
-@keyframes fadein {
-  from { opacity: 0; transform: translateX(-50%) translateY(20px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-</style>
+      if (location.protocol !== 'file:') {
+        checkBuild();
+        setInterval(checkBuild, 30000);
+      }
 
+      window.addEventListener('load', () => {
+        if (localStorage.getItem('siteUpdated') === 'true') {
+          localStorage.removeItem('siteUpdated');
+          const notice = document.getElementById('update-notice');
+          const closeBtn = document.getElementById('close-notice');
+          if (!notice || !closeBtn) return;
 
-<!-- Данные ППО подгружаются из репозитория (data/*.json) + слой админки/прав -->
-<script src="js/store.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/sync.js"></script>
-<!-- Оригинальный скрипт сайта (не изменён) -->
-<script src="scripts/script.js"></script>
-<script>
-  document.addEventListener("contextmenu", e => e.preventDefault());
-  document.addEventListener("keydown", e => {
-    if ((e.ctrlKey && e.key === 's') || e.key === 'F12') e.preventDefault();
-  });
-</script>
+          notice.style.display = 'flex';
+
+          const hideNotice = () => {
+            notice.style.opacity = '0';
+            setTimeout(() => notice.remove(), 300);
+          };
+          closeBtn.addEventListener('click', hideNotice);
+          setTimeout(() => {
+            if (notice.isConnected) hideNotice();
+          }, 5000);
+        }
+      });
+    </script>
+
+    <!-- Данные ППО подгружаются из репозитория (data/*.json) + слой админки/прав -->
+    <script src="js/store.js?v=2"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/sync.js?v=2"></script>
+    <!-- Оригинальный скрипт сайта -->
+    <script src="scripts/script.js"></script>
+    <!-- Современный UI главной страницы -->
+    <script src="js/site-ui.js?v=2"></script>
+    <script>
+      document.addEventListener('contextmenu', e => e.preventDefault());
+      document.addEventListener('keydown', e => {
+        if ((e.ctrlKey && e.key === 's') || e.key === 'F12') e.preventDefault();
+      });
+    </script>
+</body>
 </html>
