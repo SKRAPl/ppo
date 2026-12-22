@@ -2562,6 +2562,174 @@ a.footer__list-item:hover .footer__list-text,
     }
 }
 
+/* ---------- Новогодняя ёлка в снегу ---------- */
+
+.ny-tree {
+    display: none;
+}
+
+html.new-year .page-head {
+    position: relative;
+}
+
+html.new-year .page-head__inner {
+    position: relative;
+    z-index: 1;
+}
+
+html.new-year .ny-tree {
+    display: block;
+    position: absolute;
+    right: 286px;
+    bottom: 4px;
+    z-index: 0;
+    width: 152px;
+    height: 205px;
+    pointer-events: none;
+    filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.38));
+    transform-origin: 50% 94%;
+    animation: ny-tree-sway 6.5s ease-in-out infinite;
+}
+
+html.new-year.light-theme .ny-tree {
+    filter: drop-shadow(0 16px 22px rgba(15, 23, 42, 0.18));
+}
+
+.ny-tree__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.ny-tree__aura {
+    animation: ny-tree-glow 3.6s ease-in-out infinite;
+}
+
+.ny-tree__star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ny-star-glow 2.6s ease-in-out infinite;
+}
+
+.ny-tree__star-halo {
+    animation: ny-star-halo 2.6s ease-in-out infinite;
+}
+
+.ny-tree__light {
+    animation: ny-light-blink 2.4s ease-in-out infinite;
+}
+
+.ny-tree__spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ny-sparkle 2.4s ease-in-out infinite;
+}
+
+.ny-tree__ornament {
+    transform-box: fill-box;
+    transform-origin: 50% 0%;
+    animation: ny-ornament-swing 4.8s ease-in-out infinite;
+}
+
+@keyframes ny-tree-sway {
+    0%, 100% {
+        transform: rotate(-1.2deg);
+    }
+    50% {
+        transform: rotate(1.2deg);
+    }
+}
+
+@keyframes ny-tree-glow {
+    0%, 100% {
+        opacity: 0.65;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes ny-star-glow {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+@keyframes ny-star-halo {
+    0%, 100% {
+        opacity: 0.65;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes ny-light-blink {
+    0%, 100% {
+        opacity: 1;
+    }
+    45%, 55% {
+        opacity: 0.28;
+    }
+}
+
+@keyframes ny-ornament-swing {
+    0%, 100% {
+        transform: rotate(-4deg);
+    }
+    50% {
+        transform: rotate(4deg);
+    }
+}
+
+@media (min-width: 1090px) and (max-width: 1159px) {
+    html.new-year .ny-tree {
+        right: 278px;
+        width: 128px;
+        height: 173px;
+    }
+}
+
+@media (min-width: 981px) and (max-width: 1089px) {
+    html.new-year .ny-tree {
+        top: 0;
+        right: 0;
+        bottom: auto;
+        width: 86px;
+        height: 116px;
+    }
+}
+
+@media (max-width: 980px) {
+    html.new-year .ny-tree {
+        top: 0;
+        right: 0;
+        bottom: auto;
+        width: 92px;
+        height: 124px;
+    }
+}
+
+@media (max-width: 420px) {
+    html.new-year .ny-tree {
+        top: 0;
+        right: 2px;
+        bottom: auto;
+        width: 96px;
+        height: 130px;
+    }
+}
+
+@media (max-width: 359px) {
+    html.new-year .ny-tree {
+        display: none;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -3394,6 +3562,13 @@ html.ny-prompt-open body {
     .ny-toggle__icon,
     .ny-greeting,
     .ny-greeting__spark,
+    .ny-tree,
+    .ny-tree__aura,
+    .ny-tree__star,
+    .ny-tree__star-halo,
+    .ny-tree__light,
+    .ny-tree__spark,
+    .ny-tree__ornament,
     .ny-prompt,
     .ny-prompt__card,
     .ny-prompt__art,

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="styles/style.css?v=9">
+<link rel="stylesheet" href="styles/style.css?v=10">
 <title>Таблица ППО | RMRP - Криминальная Москва</title>
 <link rel="icon" type="image/x-icon" href="https://yt3.googleusercontent.com/ifTgqwJIoADgAxd0SlXFiCEf2NHt-9cfNDhvMWaFjOOBHKi6O_Nfk8TQzjbjbo1SWqTZFD7Z3Ko=s900-c-k-c0x00ffffff-no-rj">
 <meta name="description" content="Обновленные таблицы от PolkaX (Алексей Накано)">
@@ -99,6 +99,221 @@
                         <div class="stat"><strong id="ppoCategoryCount">—</strong><span id="ppoCategoryLabel">категорий</span></div>
                         <div class="stat"><strong id="ppoItemCount">—</strong><span id="ppoItemLabel">объявлений</span></div>
                     </div>
+                </div>
+                <div class="ny-tree" aria-hidden="true">
+                    <svg class="ny-tree__svg" viewBox="0 0 200 270" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                        <defs>
+                            <radialGradient id="nyTreeAura" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#ffd166" stop-opacity="0.24"/>
+                                <stop offset="55%" stop-color="#34d399" stop-opacity="0.1"/>
+                                <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="nyTreeGreen" x1="18%" y1="0%" x2="86%" y2="100%">
+                                <stop offset="0%" stop-color="#3ec489"/>
+                                <stop offset="46%" stop-color="#17945f"/>
+                                <stop offset="100%" stop-color="#0a5b3c"/>
+                            </linearGradient>
+                            <linearGradient id="nyTreeGreen2" x1="18%" y1="0%" x2="86%" y2="100%">
+                                <stop offset="0%" stop-color="#2fae77"/>
+                                <stop offset="50%" stop-color="#128053"/>
+                                <stop offset="100%" stop-color="#084a31"/>
+                            </linearGradient>
+                            <linearGradient id="nyTreeSnow" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="70%" stop-color="#eff9ff"/>
+                                <stop offset="100%" stop-color="#cfe8f6"/>
+                            </linearGradient>
+                            <linearGradient id="nyTreeTrunk" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#7c4a2a"/>
+                                <stop offset="100%" stop-color="#452713"/>
+                            </linearGradient>
+                            <radialGradient id="nyTreeStar" cx="50%" cy="42%" r="60%">
+                                <stop offset="0%" stop-color="#fffbe6"/>
+                                <stop offset="55%" stop-color="#ffd166"/>
+                                <stop offset="100%" stop-color="#e09b1a"/>
+                            </radialGradient>
+                            <radialGradient id="nyTreeStarHalo" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#fff3c4" stop-opacity="0.9"/>
+                                <stop offset="38%" stop-color="#ffd166" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
+                            </radialGradient>
+                            <radialGradient id="nyBallGold" cx="35%" cy="30%" r="72%">
+                                <stop offset="0%" stop-color="#fff8dc"/>
+                                <stop offset="45%" stop-color="#ffd166"/>
+                                <stop offset="100%" stop-color="#d08b14"/>
+                            </radialGradient>
+                            <radialGradient id="nyBallRed" cx="35%" cy="30%" r="72%">
+                                <stop offset="0%" stop-color="#ffd4d4"/>
+                                <stop offset="45%" stop-color="#f25454"/>
+                                <stop offset="100%" stop-color="#9f1a1a"/>
+                            </radialGradient>
+                            <radialGradient id="nyBallTeal" cx="35%" cy="30%" r="72%">
+                                <stop offset="0%" stop-color="#e8fffb"/>
+                                <stop offset="45%" stop-color="#5eead4"/>
+                                <stop offset="100%" stop-color="#0e766e"/>
+                            </radialGradient>
+                            <clipPath id="nyTreeClip1">
+                                <path d="M100 34 L128 92 L120 81 L115 94 L110 79 L104 94 L100 80 L96 94 L90 79 L85 94 L80 81 L72 92 Z"/>
+                            </clipPath>
+                            <clipPath id="nyTreeClip2">
+                                <path d="M100 64 L148 138 L135 127 L125 140 L116 125 L108 140 L100 126 L92 140 L84 125 L75 140 L65 127 L52 138 Z"/>
+                            </clipPath>
+                            <clipPath id="nyTreeClip3">
+                                <path d="M100 98 L168 184 L149 173 L135 186 L123 171 L111 186 L100 172 L89 186 L77 171 L65 186 L51 173 L32 184 Z"/>
+                            </clipPath>
+                            <clipPath id="nyTreeClip4">
+                                <path d="M100 134 L188 236 L163 225 L146 238 L130 223 L114 238 L100 224 L86 238 L70 223 L54 238 L37 225 L12 236 Z"/>
+                            </clipPath>
+                        </defs>
+
+                        <ellipse class="ny-tree__aura" cx="100" cy="156" rx="96" ry="112" fill="url(#nyTreeAura)"/>
+
+                        <rect x="92" y="218" width="16" height="38" rx="5" fill="url(#nyTreeTrunk)"/>
+
+                        <g>
+                            <path d="M100 134 L188 236 L163 225 L146 238 L130 223 L114 238 L100 224 L86 238 L70 223 L54 238 L37 225 L12 236 Z" fill="url(#nyTreeGreen2)"/>
+                            <g clip-path="url(#nyTreeClip4)">
+                                <path d="M100 130 L204 184 Q180 154 160 176 Q142 148 100 172 Q58 148 40 176 Q20 154 -4 184 Z" fill="url(#nyTreeSnow)"/>
+                            </g>
+                        </g>
+                        <g>
+                            <path d="M100 98 L168 184 L149 173 L135 186 L123 171 L111 186 L100 172 L89 186 L77 171 L65 186 L51 173 L32 184 Z" fill="url(#nyTreeGreen)"/>
+                            <g clip-path="url(#nyTreeClip3)">
+                                <path d="M100 94 L180 148 Q160 116 142 138 Q128 108 100 134 Q72 108 58 138 Q40 116 20 148 Z" fill="url(#nyTreeSnow)"/>
+                            </g>
+                        </g>
+                        <g>
+                            <path d="M100 64 L148 138 L135 127 L125 140 L116 125 L108 140 L100 126 L92 140 L84 125 L75 140 L65 127 L52 138 Z" fill="url(#nyTreeGreen)"/>
+                            <g clip-path="url(#nyTreeClip2)">
+                                <path d="M100 60 L156 98 Q140 76 126 92 Q114 72 100 90 Q86 72 74 92 Q60 76 44 98 Z" fill="url(#nyTreeSnow)"/>
+                            </g>
+                        </g>
+                        <g>
+                            <path d="M100 34 L128 92 L120 81 L115 94 L110 79 L104 94 L100 80 L96 94 L90 79 L85 94 L80 81 L72 92 Z" fill="url(#nyTreeGreen)"/>
+                            <g clip-path="url(#nyTreeClip1)">
+                                <path d="M100 30 L132 60 Q122 46 113 56 Q107 44 100 54 Q93 44 87 56 Q78 46 68 60 Z" fill="url(#nyTreeSnow)"/>
+                            </g>
+                        </g>
+
+                        <ellipse cx="100" cy="252" rx="74" ry="11" fill="#000000" opacity="0.22"/>
+                        <path d="M18 246 Q42 232 76 236 Q100 229 124 236 Q158 232 182 246 Q192 254 186 263 L14 263 Q8 254 18 246 Z" fill="url(#nyTreeSnow)"/>
+                        <path d="M36 244 Q60 236 86 240" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2" stroke-linecap="round"/>
+
+                        <g stroke="#ffe08a" stroke-opacity="0.42" stroke-width="1.3" stroke-linecap="round" fill="none">
+                            <path d="M74 112 Q100 134 126 112"/>
+                            <path d="M62 150 Q100 186 138 150"/>
+                            <path d="M42 202 Q100 244 158 202"/>
+                        </g>
+
+                        <g class="ny-tree__light" style="animation-delay:-0.2s">
+                            <circle cx="82" cy="118" r="6.2" fill="#ffd166" opacity="0.25"/>
+                            <circle cx="82" cy="118" r="2.9" fill="#ffe08a"/>
+                        </g>
+                        <g class="ny-tree__light" style="animation-delay:-1.1s">
+                            <circle cx="100" cy="123" r="6.2" fill="#ff6b6b" opacity="0.25"/>
+                            <circle cx="100" cy="123" r="2.9" fill="#ff8a8a"/>
+                        </g>
+                        <g class="ny-tree__light" style="animation-delay:-0.6s">
+                            <circle cx="118" cy="118" r="6.2" fill="#ffd166" opacity="0.25"/>
+                            <circle cx="118" cy="118" r="2.9" fill="#ffe08a"/>
+                        </g>
+
+                        <g class="ny-tree__light" style="animation-delay:-1.5s">
+                            <circle cx="73" cy="159" r="6.4" fill="#ff6b6b" opacity="0.25"/>
+                            <circle cx="73" cy="159" r="3" fill="#ff8a8a"/>
+                        </g>
+                        <g class="ny-tree__light" style="animation-delay:-0.4s">
+                            <circle cx="91" cy="167" r="6.4" fill="#ffd166" opacity="0.25"/>
+                            <circle cx="91" cy="167" r="3" fill="#ffe08a"/>
+                        </g>
+                        <g class="ny-tree__light" style="animation-delay:-1.9s">
+                            <circle cx="109" cy="167" r="6.4" fill="#7dd3fc" opacity="0.25"/>
+                            <circle cx="109" cy="167" r="3" fill="#a5f3fc"/>
+                        </g>
+                        <g class="ny-tree__light" style="animation-delay:-0.9s">
+                            <circle cx="127" cy="159" r="6.4" fill="#ffd166" opacity="0.25"/>
+                            <circle cx="127" cy="159" r="3" fill="#ffe08a"/>
+                        </g>
+
+                        <g class="ny-tree__light" style="animation-delay:-0.7s">
+                            <circle cx="56" cy="211" r="6.4" fill="#ffd166" opacity="0.25"/>
+                            <circle cx="56" cy="211" r="3" fill="#ffe08a"/>
+                        </g>
+                        <g class="ny-tree__light" style="animation-delay:-1.7s">
+                            <circle cx="74" cy="219" r="6.4" fill="#ff6b6b" opacity="0.25"/>
+                            <circle cx="74" cy="219" r="3" fill="#ff8a8a"/>
+                        </g>
+                        <g class="ny-tree__light" style="animation-delay:-0.3s">
+                            <circle cx="93" cy="223" r="6.4" fill="#ffd166" opacity="0.25"/>
+                            <circle cx="93" cy="223" r="3" fill="#ffe08a"/>
+                        </g>
+                        <g class="ny-tree__light" style="animation-delay:-1.3s">
+                            <circle cx="107" cy="223" r="6.4" fill="#7dd3fc" opacity="0.25"/>
+                            <circle cx="107" cy="223" r="3" fill="#a5f3fc"/>
+                        </g>
+                        <g class="ny-tree__light" style="animation-delay:-2.1s">
+                            <circle cx="125" cy="219" r="6.4" fill="#ffd166" opacity="0.25"/>
+                            <circle cx="125" cy="219" r="3" fill="#ffe08a"/>
+                        </g>
+                        <g class="ny-tree__light" style="animation-delay:-1s">
+                            <circle cx="144" cy="211" r="6.4" fill="#ff6b6b" opacity="0.25"/>
+                            <circle cx="144" cy="211" r="3" fill="#ff8a8a"/>
+                        </g>
+
+                        <g class="ny-tree__ornament" style="animation-delay:-0.8s">
+                            <line x1="84" y1="112" x2="84" y2="121" stroke="#ffe08a" stroke-opacity="0.55" stroke-width="1"/>
+                            <rect x="81.5" y="120.5" width="5" height="4" rx="1.2" fill="#ffd166"/>
+                            <circle cx="84" cy="131" r="6.2" fill="url(#nyBallRed)"/>
+                            <ellipse cx="81.8" cy="128.6" rx="1.9" ry="1.2" fill="#ffffff" fill-opacity="0.65"/>
+                        </g>
+                        <g class="ny-tree__ornament" style="animation-delay:-2.4s">
+                            <line x1="120" y1="129" x2="120" y2="138" stroke="#ffe08a" stroke-opacity="0.55" stroke-width="1"/>
+                            <rect x="117.5" y="137.5" width="5" height="4" rx="1.2" fill="#ffd166"/>
+                            <circle cx="120" cy="148" r="6.8" fill="url(#nyBallGold)"/>
+                            <ellipse cx="117.6" cy="145.4" rx="2.1" ry="1.3" fill="#ffffff" fill-opacity="0.7"/>
+                        </g>
+                        <g class="ny-tree__ornament" style="animation-delay:-1.6s">
+                            <line x1="68" y1="160" x2="68" y2="168" stroke="#ffe08a" stroke-opacity="0.55" stroke-width="1"/>
+                            <rect x="65.5" y="167.5" width="5" height="4" rx="1.2" fill="#ffd166"/>
+                            <circle cx="68" cy="178" r="6.4" fill="url(#nyBallTeal)"/>
+                            <ellipse cx="65.8" cy="175.6" rx="1.9" ry="1.2" fill="#ffffff" fill-opacity="0.7"/>
+                        </g>
+                        <g class="ny-tree__ornament" style="animation-delay:-3s">
+                            <line x1="130" y1="173" x2="130" y2="181" stroke="#ffe08a" stroke-opacity="0.55" stroke-width="1"/>
+                            <rect x="127.5" y="180.5" width="5" height="4" rx="1.2" fill="#ffd166"/>
+                            <circle cx="130" cy="192" r="7.2" fill="url(#nyBallRed)"/>
+                            <ellipse cx="127.4" cy="189.2" rx="2.2" ry="1.4" fill="#ffffff" fill-opacity="0.65"/>
+                        </g>
+                        <g class="ny-tree__ornament" style="animation-delay:-2s">
+                            <line x1="60" y1="194" x2="60" y2="202" stroke="#ffe08a" stroke-opacity="0.55" stroke-width="1"/>
+                            <rect x="57.5" y="201.5" width="5" height="4" rx="1.2" fill="#ffd166"/>
+                            <circle cx="60" cy="212" r="6.2" fill="url(#nyBallGold)"/>
+                            <ellipse cx="57.8" cy="209.6" rx="1.9" ry="1.2" fill="#ffffff" fill-opacity="0.7"/>
+                        </g>
+                        <g class="ny-tree__ornament" style="animation-delay:-0.4s">
+                            <line x1="148" y1="200" x2="148" y2="208" stroke="#ffe08a" stroke-opacity="0.55" stroke-width="1"/>
+                            <rect x="145.5" y="207.5" width="5" height="4" rx="1.2" fill="#ffd166"/>
+                            <circle cx="148" cy="218" r="6" fill="url(#nyBallRed)"/>
+                            <ellipse cx="145.8" cy="215.8" rx="1.8" ry="1.1" fill="#ffffff" fill-opacity="0.65"/>
+                        </g>
+
+                        <g class="ny-tree__star">
+                            <circle class="ny-tree__star-halo" cx="100" cy="26" r="28" fill="url(#nyTreeStarHalo)"/>
+                            <path d="M100 10 L104.1 20.3 L115.2 21.1 L106.7 28.2 L109.4 38.9 L100 33 L90.6 38.9 L93.3 28.2 L84.8 21.1 L95.9 20.3 Z" fill="url(#nyTreeStar)" stroke="#fff6cc" stroke-width="1.2" stroke-linejoin="round"/>
+                        </g>
+
+                        <path class="ny-tree__spark" style="animation-delay:-0.4s" d="M44 69 Q45.5 73.5 49 74 Q45.5 74.5 44 79 Q42.5 74.5 39 74 Q42.5 73.5 44 69 Z" fill="#ffe9a8"/>
+                        <path class="ny-tree__spark" style="animation-delay:-1.3s" d="M158 88 Q159.2 91.2 162 92 Q159.2 92.8 158 96 Q156.8 92.8 154 92 Q156.8 91.2 158 88 Z" fill="#ffffff"/>
+                        <path class="ny-tree__spark" style="animation-delay:-0.9s" d="M176 151 Q177.5 155.5 181 156 Q177.5 156.5 176 161 Q174.5 156.5 171 156 Q174.5 155.5 176 151 Z" fill="#ffe9a8"/>
+                        <path class="ny-tree__spark" style="animation-delay:-1.8s" d="M26 138 Q27.2 141.2 30 142 Q27.2 142.8 26 146 Q24.8 142.8 22 142 Q24.8 141.2 26 138 Z" fill="#ffffff"/>
+                        <path class="ny-tree__spark" style="animation-delay:-0.2s" d="M126 54.5 Q127 57.5 129.5 58 Q127 58.5 126 61.5 Q125 58.5 122.5 58 Q125 57.5 126 54.5 Z" fill="#ffe9a8"/>
+
+                        <circle cx="58" cy="106" r="1.5" fill="#eef9ff" opacity="0.7"/>
+                        <circle cx="150" cy="124" r="1.6" fill="#eef9ff" opacity="0.65"/>
+                        <circle cx="36" cy="192" r="1.4" fill="#eef9ff" opacity="0.65"/>
+                        <circle cx="166" cy="206" r="1.3" fill="#eef9ff" opacity="0.6"/>
+                        <circle cx="118" cy="64" r="1.2" fill="#eef9ff" opacity="0.7"/>
+                    </svg>
                 </div>
             </section>
 
