@@ -2571,3 +2571,838 @@ a.footer__list-item:hover .footer__list-text,
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ==========================================================================
+   Новогодняя тема (html.new-year): снегопад, гирлянды, золотые акценты
+   ========================================================================== */
+
+html.new-year {
+    --bg: #06131c;
+    --bg-soft: #081a26;
+    --surface: #0c2230;
+    --surface-2: #102b3b;
+    --surface-3: #17394c;
+    --text: #eef6fb;
+    --text-strong: #ffffff;
+    --muted: #9fb8c8;
+    --muted-2: #6f8ea1;
+    --border: rgba(148, 210, 230, 0.18);
+    --border-strong: rgba(148, 210, 230, 0.36);
+    --accent: #f7c948;
+    --accent-2: #ff9f43;
+    --accent-ink: #241503;
+    --accent-soft: rgba(247, 201, 72, 0.14);
+    --danger: #ff7b7b;
+    --warning: #ffd166;
+    --success: #5ee39a;
+    --orange: #ffab5e;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.28);
+    --header-bg: rgba(6, 19, 28, 0.82);
+    --footer-bg: #040d13;
+}
+
+html.new-year.light-theme {
+    --bg: #f2f8fb;
+    --bg-soft: #e9f3f8;
+    --surface: #ffffff;
+    --surface-2: #f6fbfd;
+    --surface-3: #e8f3f8;
+    --text: #10222e;
+    --text-strong: #06131c;
+    --muted: #496579;
+    --muted-2: #6b8394;
+    --border: rgba(16, 60, 82, 0.12);
+    --border-strong: rgba(16, 60, 82, 0.24);
+    --accent: #b7791f;
+    --accent-2: #c05621;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(183, 121, 31, 0.12);
+    --danger: #dc2626;
+    --warning: #b45309;
+    --success: #15803d;
+    --orange: #c2410c;
+    --shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+    --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --header-bg: rgba(242, 248, 251, 0.86);
+    --footer-bg: #07202c;
+}
+
+html.new-year body {
+    background-image:
+        radial-gradient(1100px 620px at 12% -12%, rgba(247, 201, 72, 0.16), transparent 60%),
+        radial-gradient(900px 560px at 100% 0%, rgba(45, 212, 191, 0.13), transparent 58%),
+        radial-gradient(700px 500px at 50% 110%, rgba(239, 68, 68, 0.1), transparent 62%);
+}
+
+html.new-year.light-theme body {
+    background-image:
+        radial-gradient(1100px 620px at 12% -12%, rgba(247, 201, 72, 0.24), transparent 60%),
+        radial-gradient(900px 560px at 100% 0%, rgba(20, 184, 166, 0.14), transparent 58%),
+        radial-gradient(700px 500px at 50% 110%, rgba(239, 68, 68, 0.08), transparent 62%);
+}
+
+/* ---------- Гирлянда на шапке ---------- */
+
+html.new-year .site-header {
+    border-bottom-color: rgba(247, 201, 72, 0.24);
+}
+
+html.new-year .site-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 12px;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle at 8px 6px, #ffd166 0 2.6px, rgba(255, 209, 102, 0) 4.6px),
+        radial-gradient(circle at 24px 6px, #ff6b6b 0 2.6px, rgba(255, 107, 107, 0) 4.6px),
+        radial-gradient(circle at 40px 6px, #7dd3fc 0 2.6px, rgba(125, 211, 252, 0) 4.6px);
+    background-size: 48px 12px;
+    background-repeat: repeat-x;
+    filter: drop-shadow(0 0 5px rgba(255, 209, 102, 0.6));
+    animation: ny-garland 2.6s ease-in-out infinite;
+}
+
+html.new-year.light-theme .site-header::after {
+    filter: drop-shadow(0 1px 3px rgba(180, 120, 20, 0.35));
+}
+
+/* ---------- Бренд: шапка Деда Мороза ---------- */
+
+html.new-year .site-brand__mark {
+    position: relative;
+    background: linear-gradient(135deg, #1f9d55, #0b6b3a);
+    color: #fff7d6;
+    box-shadow: 0 10px 26px rgba(31, 157, 85, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+html.new-year .site-brand__mark::before {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 22px;
+    height: 15px;
+    transform: translateX(-50%) rotate(-7deg);
+    border-radius: 12px 12px 5px 5px;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    box-shadow: inset 0 -4px 0 #ffffff, 0 2px 5px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+}
+
+html.new-year .site-brand__mark::after {
+    content: "";
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: 7px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+    pointer-events: none;
+}
+
+/* ---------- Праздничная плашка над заголовком ---------- */
+
+.ny-greeting {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    margin: 0 0 12px;
+    padding: 6px 14px;
+    border: 1px solid rgba(247, 201, 72, 0.35);
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(247, 201, 72, 0.14), rgba(239, 68, 68, 0.12), rgba(45, 212, 191, 0.12), rgba(247, 201, 72, 0.14));
+    background-size: 220% 100%;
+    color: #ffd76a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    animation: ny-ribbon 6s linear infinite;
+}
+
+html.new-year .ny-greeting {
+    display: inline-flex;
+}
+
+html.new-year.light-theme .ny-greeting {
+    color: #8a5a12;
+    border-color: rgba(183, 121, 31, 0.35);
+    background: linear-gradient(90deg, rgba(247, 201, 72, 0.22), rgba(239, 68, 68, 0.1), rgba(20, 184, 166, 0.12), rgba(247, 201, 72, 0.22));
+    background-size: 220% 100%;
+}
+
+.ny-greeting__spark {
+    display: inline-block;
+    animation: ny-sparkle 1.8s ease-in-out infinite;
+}
+
+.ny-greeting__spark:last-child {
+    animation-delay: 0.6s;
+}
+
+/* ---------- Кнопка «Новый год» в шапке ---------- */
+
+.ny-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    overflow: hidden;
+    isolation: isolate;
+    transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ny-toggle__icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ny-toggle__icon svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+.ny-toggle__label {
+    position: relative;
+    z-index: 1;
+}
+
+.ny-toggle::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    z-index: 0;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: skewX(-18deg);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ny-toggle:hover {
+    border-color: #e2b33c;
+    color: #f7c948;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(247, 201, 72, 0.18);
+}
+
+html.light-theme .ny-toggle:hover {
+    border-color: #c9921c;
+    color: #9a670f;
+    box-shadow: 0 8px 22px rgba(183, 121, 31, 0.18);
+}
+
+.ny-toggle:hover .ny-toggle__icon {
+    transform: rotate(60deg) scale(1.08);
+}
+
+.ny-toggle:hover::before {
+    opacity: 1;
+    animation: ny-sweep 0.85s ease;
+}
+
+.ny-toggle:active {
+    transform: scale(0.96);
+}
+
+html.new-year .ny-toggle,
+.ny-toggle[aria-pressed="true"] {
+    border-color: rgba(255, 224, 130, 0.65);
+    background: linear-gradient(120deg, #ffd166, #ff9f43 45%, #ffd166 70%, #ffb347);
+    background-size: 220% 100%;
+    color: #2a1704;
+    box-shadow: 0 0 0 1px rgba(255, 224, 130, 0.35), 0 8px 26px rgba(247, 201, 72, 0.35), 0 0 22px rgba(247, 201, 72, 0.2);
+    animation: ny-toggle-alive 3.4s ease-in-out infinite;
+}
+
+html.new-year .ny-toggle::before,
+.ny-toggle[aria-pressed="true"]::before {
+    opacity: 1;
+    animation: ny-sweep 3.6s ease-in-out infinite;
+}
+
+html.new-year .ny-toggle .ny-toggle__icon,
+.ny-toggle[aria-pressed="true"] .ny-toggle__icon {
+    animation: ny-spin 8s linear infinite;
+}
+
+html.new-year .ny-toggle:hover,
+.ny-toggle[aria-pressed="true"]:hover {
+    border-color: rgba(255, 236, 179, 0.9);
+    color: #2a1704;
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px rgba(255, 224, 130, 0.5), 0 12px 30px rgba(247, 201, 72, 0.48), 0 0 28px rgba(247, 201, 72, 0.3);
+}
+
+.ny-toggle.is-burst {
+    animation: ny-toggle-burst 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Праздничные акценты на контенте ---------- */
+
+html.new-year .data,
+html.new-year .legend,
+html.new-year .stat {
+    border-color: rgba(148, 210, 230, 0.16);
+}
+
+html.new-year .data {
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.3s ease;
+}
+
+html.new-year .data:hover {
+    border-color: rgba(247, 201, 72, 0.3);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(247, 201, 72, 0.06);
+}
+
+html.new-year.light-theme .data:hover {
+    border-color: rgba(183, 121, 31, 0.35);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(183, 121, 31, 0.08);
+}
+
+html.new-year .data > .title {
+    background-image: linear-gradient(90deg, rgba(247, 201, 72, 0.07), transparent 55%);
+}
+
+html.new-year .legend > .title {
+    background-image: linear-gradient(90deg, rgba(247, 201, 72, 0.07), transparent 55%);
+}
+
+html.new-year .title-count {
+    background: rgba(247, 201, 72, 0.14);
+    color: #ffd76a;
+}
+
+html.new-year.light-theme .title-count {
+    background: rgba(183, 121, 31, 0.12);
+    color: #8a5a12;
+}
+
+html.new-year .category-nav__item:hover {
+    border-color: rgba(247, 201, 72, 0.5);
+    color: #ffd76a;
+}
+
+html.new-year.light-theme .category-nav__item:hover {
+    color: #8a5a12;
+}
+
+html.new-year .data__item:hover {
+    border-color: rgba(247, 201, 72, 0.45);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(247, 201, 72, 0.1);
+}
+
+html.new-year.light-theme .data__item:hover {
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(183, 121, 31, 0.12);
+}
+
+html.new-year .data__item--active {
+    border-color: #f7c948;
+    box-shadow: 0 0 0 1px #f7c948, 0 12px 30px rgba(247, 201, 72, 0.22);
+}
+
+html.new-year .scroll-top {
+    box-shadow: 0 12px 30px rgba(247, 201, 72, 0.3);
+}
+
+html.new-year .footer {
+    border-top-color: rgba(247, 201, 72, 0.2);
+}
+
+/* ---------- Снегопад и вспышка включения ---------- */
+
+.ny-snow {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+html.new-year .ny-snow {
+    opacity: 1;
+}
+
+.ny-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 84% 3%, rgba(255, 224, 130, 0.55), transparent 38%),
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.18), transparent 55%);
+    opacity: 0;
+}
+
+.ny-flash.is-active {
+    animation: ny-flash 0.95s ease-out;
+}
+
+/* ---------- Окно предложения новогодней темы ---------- */
+
+html.ny-prompt-open,
+html.ny-prompt-open body {
+    overflow: hidden;
+}
+
+.ny-prompt {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 10, 16, 0.64);
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+    animation: ny-fade-in 0.3s ease both;
+}
+
+.ny-prompt__card {
+    position: relative;
+    width: min(450px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    padding: 36px 30px 26px;
+    border: 1px solid rgba(255, 209, 102, 0.35);
+    border-radius: 26px;
+    background:
+        radial-gradient(420px 240px at 50% -20%, rgba(247, 201, 72, 0.28), transparent 70%),
+        radial-gradient(320px 220px at 110% 110%, rgba(45, 212, 191, 0.18), transparent 70%),
+        linear-gradient(160deg, #0c2230, #07151f 60%, #0a1b26);
+    color: #eef6fb;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: ny-card-in 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.ny-prompt__card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18%;
+    right: 18%;
+    height: 2px;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(90deg, transparent, #ffd166, #ff6b6b, #7dd3fc, transparent);
+    opacity: 0.85;
+}
+
+.ny-prompt__art {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    margin: 0 auto 18px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 224, 130, 0.45);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.22), transparent 55%),
+        linear-gradient(145deg, #12844f, #0a4d31);
+    font-size: 46px;
+    line-height: 1;
+    box-shadow: 0 0 0 8px rgba(247, 201, 72, 0.08), 0 16px 40px rgba(0, 0, 0, 0.35), 0 0 34px rgba(247, 201, 72, 0.25);
+    animation: ny-float 3.6s ease-in-out infinite;
+}
+
+.ny-prompt__art span {
+    display: block;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+}
+
+.ny-prompt__art::before {
+    content: "✦";
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    color: #ffd166;
+    font-size: 18px;
+    animation: ny-sparkle 1.6s ease-in-out infinite;
+}
+
+.ny-prompt__art::after {
+    content: "✦";
+    position: absolute;
+    bottom: 0;
+    left: -12px;
+    color: #7dd3fc;
+    font-size: 13px;
+    animation: ny-sparkle 2s ease-in-out 0.5s infinite;
+}
+
+.ny-prompt__title {
+    margin: 0 0 10px;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #ffe9a8, #ffd166, #ff9f43, #ffd166, #ffe9a8);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: #ffd166;
+    -webkit-text-fill-color: transparent;
+    animation: ny-text-shine 4s linear infinite;
+}
+
+.ny-prompt__text {
+    margin: 0 0 24px;
+    color: #c7dbe7;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.65;
+}
+
+.ny-prompt__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.ny-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 22px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ny-btn--primary {
+    color: #2a1704;
+    background: linear-gradient(120deg, #ffe08a, #ffc247 45%, #ff9f43 70%, #ffe08a);
+    background-size: 220% 100%;
+    box-shadow: 0 10px 28px rgba(247, 201, 72, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    animation: ny-btn-shimmer 3.4s linear infinite;
+}
+
+.ny-btn--primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(247, 201, 72, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.ny-btn--primary:active {
+    transform: translateY(0) scale(0.97);
+}
+
+.ny-btn--ghost {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #dbe9f2;
+}
+
+.ny-btn--ghost:hover {
+    border-color: rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+}
+
+.ny-btn--ghost:active {
+    transform: scale(0.97);
+}
+
+.ny-prompt__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #c7dbe7;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.ny-prompt__close:hover {
+    background: rgba(255, 107, 107, 0.28);
+    color: #ffffff;
+    transform: rotate(90deg);
+}
+
+.ny-prompt__hint {
+    margin: 16px 0 0;
+    color: #7f9bad;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* ---------- Анимации новогодней темы ---------- */
+
+@keyframes ny-garland {
+    0%, 100% {
+        opacity: 1;
+        filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.65));
+    }
+    50% {
+        opacity: 0.72;
+        filter: drop-shadow(0 0 2px rgba(255, 209, 102, 0.32));
+    }
+}
+
+@keyframes ny-sweep {
+    0% {
+        left: -60%;
+    }
+    100% {
+        left: 130%;
+    }
+}
+
+@keyframes ny-toggle-alive {
+    0%, 100% {
+        background-position: 0% 50%;
+        box-shadow: 0 0 0 1px rgba(255, 224, 130, 0.35), 0 8px 26px rgba(247, 201, 72, 0.35), 0 0 18px rgba(247, 201, 72, 0.18);
+    }
+    50% {
+        background-position: 100% 50%;
+        box-shadow: 0 0 0 1px rgba(255, 236, 179, 0.55), 0 8px 30px rgba(247, 201, 72, 0.52), 0 0 32px rgba(247, 201, 72, 0.34);
+    }
+}
+
+@keyframes ny-toggle-burst {
+    0% {
+        transform: scale(1);
+    }
+    35% {
+        transform: scale(1.14) rotate(-3deg);
+    }
+    65% {
+        transform: scale(0.94) rotate(2deg);
+    }
+    100% {
+        transform: scale(1) rotate(0);
+    }
+}
+
+@keyframes ny-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes ny-sparkle {
+    0%, 100% {
+        opacity: 0.35;
+        transform: scale(0.8) rotate(0deg);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.18) rotate(20deg);
+    }
+}
+
+@keyframes ny-ribbon {
+    0% {
+        background-position: 0% 50%;
+    }
+    100% {
+        background-position: 220% 50%;
+    }
+}
+
+@keyframes ny-btn-shimmer {
+    0% {
+        background-position: 0% 50%;
+    }
+    100% {
+        background-position: 220% 50%;
+    }
+}
+
+@keyframes ny-text-shine {
+    0% {
+        background-position: 0% center;
+    }
+    100% {
+        background-position: 220% center;
+    }
+}
+
+@keyframes ny-float {
+    0%, 100% {
+        transform: translateY(0) rotate(-3deg);
+    }
+    50% {
+        transform: translateY(-7px) rotate(3deg);
+    }
+}
+
+@keyframes ny-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes ny-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes ny-flash {
+    0% {
+        opacity: 0;
+    }
+    22% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+/* ---------- Адаптивность новогодних элементов ---------- */
+
+@media (max-width: 720px) {
+    .ny-toggle {
+        flex: 0 0 44px;
+        width: 44px;
+        padding: 0;
+    }
+
+    .ny-toggle__label {
+        display: none;
+    }
+
+    .ny-prompt__card {
+        padding: 32px 22px 22px;
+        border-radius: 22px;
+    }
+
+    .ny-prompt__title {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 560px) {
+    .site-actions {
+        gap: 6px;
+    }
+
+    .site-action--forum,
+    .ny-toggle,
+    .theme-toggle-btn {
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .site-brand {
+        gap: 8px;
+    }
+
+    .site-brand__mark {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        font-size: 12px;
+    }
+
+    .site-brand__text small {
+        font-size: 8px;
+        letter-spacing: 0.06em;
+    }
+
+    .ny-prompt {
+        padding: 14px;
+    }
+
+    .ny-prompt__actions {
+        flex-direction: column;
+    }
+
+    .ny-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .site-brand__text small {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ny-snow {
+        display: none;
+    }
+
+    .ny-toggle,
+    .ny-toggle::before,
+    .ny-toggle__icon,
+    .ny-greeting,
+    .ny-greeting__spark,
+    .ny-prompt,
+    .ny-prompt__card,
+    .ny-prompt__art,
+    .ny-prompt__art::before,
+    .ny-prompt__art::after,
+    .ny-prompt__title,
+    .ny-btn--primary,
+    .ny-flash,
+    html.new-year .site-header::after {
+        animation: none !important;
+    }
+}

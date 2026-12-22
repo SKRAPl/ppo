@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="styles/style.css?v=8">
+<link rel="stylesheet" href="styles/style.css?v=9">
 <title>Таблица ППО | RMRP - Криминальная Москва</title>
 <link rel="icon" type="image/x-icon" href="https://yt3.googleusercontent.com/ifTgqwJIoADgAxd0SlXFiCEf2NHt-9cfNDhvMWaFjOOBHKi6O_Nfk8TQzjbjbo1SWqTZFD7Z3Ko=s900-c-k-c0x00ffffff-no-rj">
 <meta name="description" content="Обновленные таблицы от PolkaX (Алексей Накано)">
@@ -20,6 +20,9 @@
     try {
         if (localStorage.getItem('theme') === 'light') {
             document.documentElement.classList.add('light-theme');
+        }
+        if (localStorage.getItem('nyTheme') === 'on') {
+            document.documentElement.classList.add('new-year');
         }
     } catch (e) {}
 </script>
@@ -63,6 +66,15 @@
                         <span class="site-action__label">Форум ППО</span>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
                     </a>
+                    <button id="nyToggle" class="ny-toggle" type="button" aria-pressed="false" title="Включить новогоднюю тему" aria-label="Включить новогоднюю тему">
+                        <span class="ny-toggle__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2v20M3.34 7l17.32 10M20.66 7 3.34 17"></path>
+                                <path d="M9.75 5.12 12 6.42l2.25-1.3M9.75 18.88 12 17.58l2.25 1.3M16.83 17.39V14.79l2.25-1.3M7.17 6.61V9.21l-2.25 1.3M19.08 10.51 16.83 9.21V6.61M4.92 13.49 7.17 14.79V17.39"></path>
+                            </svg>
+                        </span>
+                        <span class="ny-toggle__label">Новый год</span>
+                    </button>
                     <button id="theme-toggle" class="theme-toggle-btn" type="button" title="Переключить тему" aria-label="Переключить тему">
                         <span class="theme-icon">🌙</span>
                     </button>
@@ -74,6 +86,11 @@
             <section class="page-head">
                 <div class="page-head__inner">
                     <div class="page-head__text">
+                        <div class="ny-greeting" aria-hidden="true">
+                            <span class="ny-greeting__spark">✦</span>
+                            <span>С Новым годом!</span>
+                            <span class="ny-greeting__spark">✦</span>
+                        </div>
                         <p class="page-eyebrow">Актуальные объявления</p>
                         <h1 class="page-title">Таблица ППО «Тверской»</h1>
                         <p class="page-subtitle">Нажмите на объявление, чтобы скопировать его. Правый клик или двойной клик открывает редактор фразы.</p>
@@ -850,6 +867,24 @@
 
     <div id="ppoToast" class="ppo-toast" role="status" aria-live="polite"></div>
 
+    <!-- Новогодняя тема: снегопад, вспышка включения и предложение при первом визите -->
+    <canvas id="nySnow" class="ny-snow" aria-hidden="true"></canvas>
+    <div id="nyFlash" class="ny-flash" aria-hidden="true"></div>
+
+    <div id="nyPrompt" class="ny-prompt" role="dialog" aria-modal="true" aria-labelledby="nyPromptTitle" aria-describedby="nyPromptText" hidden>
+        <div class="ny-prompt__card">
+            <button type="button" id="nyPromptClose" class="ny-prompt__close" title="Закрыть" aria-label="Закрыть">✕</button>
+            <div class="ny-prompt__art" aria-hidden="true"><span>🎄</span></div>
+            <h2 class="ny-prompt__title" id="nyPromptTitle">С Новым годом!</h2>
+            <p class="ny-prompt__text" id="nyPromptText">Хотите включить праздничное оформление? Вас ждут снегопад, сияющие гирлянды и золотые огни. Отключить тему можно в любой момент кнопкой в шапке.</p>
+            <div class="ny-prompt__actions">
+                <button type="button" id="nyPromptEnable" class="ny-btn ny-btn--primary">✨ Включить праздник</button>
+                <button type="button" id="nyPromptDismiss" class="ny-btn ny-btn--ghost">Не сейчас</button>
+            </div>
+            <p class="ny-prompt__hint">Выбор можно изменить позже кнопкой «Новый год» в шапке.</p>
+        </div>
+    </div>
+
     <script>
       let currentBuild = null;
 
@@ -904,6 +939,8 @@
     <script src="scripts/script.js"></script>
     <!-- Современный UI главной страницы -->
     <script src="js/site-ui.js?v=2"></script>
+    <!-- Новогодняя тема: снегопад, гирлянды, переключатель -->
+    <script src="js/new-year.js?v=2"></script>
     <script>
       document.addEventListener('contextmenu', e => e.preventDefault());
       document.addEventListener('keydown', e => {
