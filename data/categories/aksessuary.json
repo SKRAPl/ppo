@@ -36,23 +36,23 @@
     },
     {
       "type": "entry",
-      "value": "сумку любой фирмы"
+      "value": "Сумку любой фирмы"
     },
     {
       "type": "entry",
-      "value": "сумку"
+      "value": "Сумку"
     },
     {
       "type": "entry",
-      "value": "сумку \"УАЙТЫ\""
+      "value": "Сумку \"УАЙТЫ\""
     },
     {
       "type": "entry",
-      "value": "сумку \"ГЧ\""
+      "value": "Сумку \"ГЧ\""
     },
     {
       "type": "entry",
-      "value": "сумку \"ЛУИК\""
+      "value": "Сумку \"ЛУИК\""
     },
     {
       "type": "entry",
@@ -64,7 +64,7 @@
     },
     {
       "type": "entry",
-      "value": "Сумка-Разгрузка"
+      "value": "Сумку-Разгрузку"
     },
     {
       "type": "entry",
@@ -176,7 +176,7 @@
     },
     {
       "type": "entry",
-      "value": "Часы \"Ролли\" (Белого цвета)"
+      "value": "Часы Ролли"
     },
     {
       "type": "entry",
@@ -204,11 +204,11 @@
     },
     {
       "type": "entry",
-      "value": "Кожаная Сумка \"DEOR\""
+      "value": "Кожаную Сумку \"DEOR\""
     },
     {
       "type": "entry",
-      "value": "Сумка Barberry"
+      "value": "Сумку Barberry"
     },
     {
       "type": "entry",
@@ -232,7 +232,7 @@
     },
     {
       "type": "entry",
-      "value": "Уши \"Кролика\""
+      "value": "Уши Кролика"
     },
     {
       "type": "entry",
@@ -352,7 +352,7 @@
     },
     {
       "type": "entry",
-      "value": "Сумка Гаярд"
+      "value": "Сумку Гаярд"
     },
     {
       "type": "entry",
@@ -365,6 +365,58 @@
     {
       "type": "entry",
       "value": "Очки Альпиниста ЛВ"
+    },
+    {
+      "type": "entry",
+      "value": "Сумку Кота"
+    },
+    {
+      "type": "entry",
+      "value": "Летний Рюкзак"
+    },
+    {
+      "type": "entry",
+      "value": "Очки-Пистолеты"
+    },
+    {
+      "type": "entry",
+      "value": "Очки-Узи"
+    },
+    {
+      "type": "entry",
+      "value": "Часы Г-Шоки"
+    },
+    {
+      "type": "entry",
+      "value": "Очки Луик"
+    },
+    {
+      "type": "entry",
+      "value": "Рюкзак с Баксами"
+    },
+    {
+      "type": "entry",
+      "value": "Часы Пулемётчика"
+    },
+    {
+      "type": "entry",
+      "value": "Ожерелье Пунш"
+    },
+    {
+      "type": "entry",
+      "value": "Рюкзак Мишка"
+    },
+    {
+      "type": "entry",
+      "value": "Сумку Кросс"
+    },
+    {
+      "type": "entry",
+      "value": "Очки Треугольник"
+    },
+    {
+      "type": "entry",
+      "value": "Очки Аристократ"
     }
   ]
 }
