@@ -248,7 +248,7 @@
     },
     {
       "type": "entry",
-      "value": "Шапка-Мишка"
+      "value": "Шапку Мишка"
     },
     {
       "type": "entry",
@@ -320,7 +320,7 @@
     },
     {
       "type": "entry",
-      "value": "Кожанку"
+      "value": "Кожаную куртку"
     },
     {
       "type": "entry",
@@ -360,7 +360,7 @@
     },
     {
       "type": "entry",
-      "value": "Жилетка MONCLAR"
+      "value": "Жилетку MONCLAR"
     },
     {
       "type": "entry",
@@ -464,15 +464,15 @@
     },
     {
       "type": "entry",
-      "value": "Луноходы"
+      "value": "Кроссовки Луноходы"
     },
     {
       "type": "entry",
-      "value": "Изики 700"
+      "value": "Кроссовки Изики 700"
     },
     {
       "type": "entry",
-      "value": "Олимпийка НК"
+      "value": "Олимпийку НК"
     },
     {
       "type": "entry",
@@ -480,7 +480,7 @@
     },
     {
       "type": "entry",
-      "value": "Тяги МакФлая"
+      "value": "Кроссовки Тяги МакФлая"
     },
     {
       "type": "entry",
@@ -496,7 +496,7 @@
     },
     {
       "type": "entry",
-      "value": "Зимние Изики"
+      "value": "Зимние ботинки Изики"
     },
     {
       "type": "entry",
@@ -532,7 +532,7 @@
     },
     {
       "type": "entry",
-      "value": "Ретро-Cockies"
+      "value": "Рубашку Ретро-Cookies"
     },
     {
       "type": "entry",
@@ -544,7 +544,7 @@
     },
     {
       "type": "entry",
-      "value": "Спортивки с Носками"
+      "value": "Спортивные штаны с носками"
     },
     {
       "type": "entry",
@@ -552,11 +552,11 @@
     },
     {
       "type": "entry",
-      "value": "Кедосы Широкий Шнур"
+      "value": "Кеды Кедосы Широкий Шнур"
     },
     {
       "type": "entry",
-      "value": "Премиум-Толстовка"
+      "value": "Премиум-толстовку"
     },
     {
       "type": "entry",
@@ -572,15 +572,11 @@
     },
     {
       "type": "entry",
-      "value": "Гламурные Вэнчики"
+      "value": "Кеды Гламурные Вэнчики"
     },
     {
       "type": "entry",
       "value": "Свитшот на молнии"
-    },
-    {
-      "type": "entry",
-      "value": "Рофлс-2024"
     },
     {
       "type": "entry",
@@ -592,7 +588,7 @@
     },
     {
       "type": "entry",
-      "value": "Летняя Рубаха"
+      "value": "Летнюю рубаху"
     },
     {
       "type": "entry",
@@ -600,11 +596,11 @@
     },
     {
       "type": "entry",
-      "value": "Конверсы"
+      "value": "Кеды Конверсы"
     },
     {
       "type": "entry",
-      "value": "Кепарик"
+      "value": "Козырёк Кепарик"
     },
     {
       "type": "entry",
@@ -612,15 +608,399 @@
     },
     {
       "type": "entry",
-      "value": "Карго"
+      "value": "Штаны Карго"
     },
     {
       "type": "entry",
-      "value": "Тимбирленды"
+      "value": "Ботинки Тимбирленды"
     },
     {
       "type": "entry",
-      "value": "AMIRE"
+      "value": "Свитер Лорен"
+    },
+    {
+      "type": "entry",
+      "value": "Брюки с поясом"
+    },
+    {
+      "type": "entry",
+      "value": "Найки Пушистые"
+    },
+    {
+      "type": "entry",
+      "value": "Пальто с Худи"
+    },
+    {
+      "type": "entry",
+      "value": "Комбинезон Кальмара"
+    },
+    {
+      "type": "entry",
+      "value": "Брюки Кэжуал"
+    },
+    {
+      "type": "entry",
+      "value": "Найки Фоамы Про"
+    },
+    {
+      "type": "entry",
+      "value": "Тапки CR Молн."
+    },
+    {
+      "type": "entry",
+      "value": "Перчатки Механик-Паутина"
+    },
+    {
+      "type": "entry",
+      "value": "Свитер-градиент"
+    },
+    {
+      "type": "entry",
+      "value": "Джинсы с подворотами"
+    },
+    {
+      "type": "entry",
+      "value": "Роки"
+    },
+    {
+      "type": "entry",
+      "value": "Рубаху Кубана"
+    },
+    {
+      "type": "entry",
+      "value": "Брюки с бляхой"
+    },
+    {
+      "type": "entry",
+      "value": "Джордансы Низкие"
+    },
+    {
+      "type": "entry",
+      "value": "Боты Милитари"
+    },
+    {
+      "type": "entry",
+      "value": "Шарф ГЧ"
+    },
+    {
+      "type": "entry",
+      "value": "Шарф Динама"
+    },
+    {
+      "type": "entry",
+      "value": "Шарф МСКА"
+    },
+    {
+      "type": "entry",
+      "value": "Шарф Спартаки"
+    },
+    {
+      "type": "entry",
+      "value": "Шарф Локомотивы"
+    },
+    {
+      "type": "entry",
+      "value": "Шарф Зениты"
+    },
+    {
+      "type": "entry",
+      "value": "Шарф Зениты СПБ"
+    },
+    {
+      "type": "entry",
+      "value": "Лоферы высокие"
+    },
+    {
+      "type": "entry",
+      "value": "Крокерсы"
+    },
+    {
+      "type": "entry",
+      "value": "Футболку оверсайз"
+    },
+    {
+      "type": "entry",
+      "value": "Спортики"
+    },
+    {
+      "type": "entry",
+      "value": "Набор Джерси"
+    },
+    {
+      "type": "entry",
+      "value": "Пиджак безрукав"
+    },
+    {
+      "type": "entry",
+      "value": "Брюки THF"
+    },
+    {
+      "type": "entry",
+      "value": "Худи THF"
+    },
+    {
+      "type": "entry",
+      "value": "Аир Джордансы 4"
+    },
+    {
+      "type": "entry",
+      "value": "Кроссовки D'OR B30"
+    },
+    {
+      "type": "entry",
+      "value": "Крокерсы x Баленсия"
+    },
+    {
+      "type": "entry",
+      "value": "ГЧ Сникерсы"
+    },
+    {
+      "type": "entry",
+      "value": "Брюки Дольче Габбана"
+    },
+    {
+      "type": "entry",
+      "value": "Рубашку Дольче Габбана"
+    },
+    {
+      "type": "entry",
+      "value": "Рубашку H-BOSS"
+    },
+    {
+      "type": "entry",
+      "value": "Брюки H-BOSS"
+    },
+    {
+      "type": "entry",
+      "value": "Худи Де-Гарсон"
+    },
+    {
+      "type": "entry",
+      "value": "Джинсы Де-Гарсон"
+    },
+    {
+      "type": "entry",
+      "value": "Конверсы x Де-Гарсон"
+    },
+    {
+      "type": "entry",
+      "value": "Стрейт джинсы"
+    },
+    {
+      "type": "entry",
+      "value": "Тапки-пальчики"
+    },
+    {
+      "type": "entry",
+      "value": "Найки Валеры"
+    },
+    {
+      "type": "entry",
+      "value": "Лоферы Лора Пьяно"
+    },
+    {
+      "type": "entry",
+      "value": "Пальто Лора Пьяно"
+    },
+    {
+      "type": "entry",
+      "value": "Брюки Лора Пьяно"
+    },
+    {
+      "type": "entry",
+      "value": "Футболку Лора Пьяно"
+    },
+    {
+      "type": "entry",
+      "value": "Мокасины Лора Пьяно"
+    },
+    {
+      "type": "entry",
+      "value": "Кепку Лора Пьяно"
+    },
+    {
+      "type": "entry",
+      "value": "Рубашку Лора Пьяно"
+    },
+    {
+      "type": "entry",
+      "value": "Кепку AMIRE"
+    },
+    {
+      "type": "entry",
+      "value": "Пуховик AMIRE"
+    },
+    {
+      "type": "entry",
+      "value": "Джинсы AMIRE"
+    },
+    {
+      "type": "entry",
+      "value": "Кеды AMIRE"
+    },
+    {
+      "type": "entry",
+      "value": "Куртку СиПи Компани"
+    },
+    {
+      "type": "entry",
+      "value": "Брюки СиПи Компани"
+    },
+    {
+      "type": "entry",
+      "value": "Джинсы Кархарт"
+    },
+    {
+      "type": "entry",
+      "value": "Кроссовки Рибок Соло Мид"
+    },
+    {
+      "type": "entry",
+      "value": "Короткие Мунбуты"
+    },
+    {
+      "type": "entry",
+      "value": "Тирольские ботинки"
+    },
+    {
+      "type": "entry",
+      "value": "Ветровку Ла-Кост"
+    },
+    {
+      "type": "entry",
+      "value": "Худи Rhud"
+    },
+    {
+      "type": "entry",
+      "value": "Джинсы Rhud"
+    },
+    {
+      "type": "entry",
+      "value": "Штаны MONCLAR"
+    },
+    {
+      "type": "entry",
+      "value": "Ботинки Мартинсы"
+    },
+    {
+      "type": "entry",
+      "value": "Тимберсы x БП"
+    },
+    {
+      "type": "entry",
+      "value": "Кеды Адики x Клот Суперстар"
+    },
+    {
+      "type": "entry",
+      "value": "Кеды ЛВ"
+    },
+    {
+      "type": "entry",
+      "value": "Лоферы Таби Мейсон"
+    },
+    {
+      "type": "entry",
+      "value": "Спортивную кофту Баленсия"
+    },
+    {
+      "type": "entry",
+      "value": "Пиджак велюровый"
+    },
+    {
+      "type": "entry",
+      "value": "Брюки велюровые"
+    },
+    {
+      "type": "entry",
+      "value": "Спортивную кофту Адик"
+    },
+    {
+      "type": "entry",
+      "value": "Спортивные штаны Адик"
+    },
+    {
+      "type": "entry",
+      "value": "Кроссовки Адик x Симонс"
+    },
+    {
+      "type": "entry",
+      "value": "Кроссовки Адики Самба"
+    },
+    {
+      "type": "entry",
+      "value": "Кроссовки Квантумы"
+    },
+    {
+      "type": "entry",
+      "value": "Джинсы широкие"
+    },
+    {
+      "type": "entry",
+      "value": "Туфли классические"
+    },
+    {
+      "type": "entry",
+      "value": "Кепку Chrom Heart"
+    },
+    {
+      "type": "entry",
+      "value": "Кепку Стоник"
+    },
+    {
+      "type": "entry",
+      "value": "Кроссовки Адики Samba x Stassy"
+    },
+    {
+      "type": "entry",
+      "value": "Футболку ЕРД"
+    },
+    {
+      "type": "entry",
+      "value": "Шорты ЕРД"
+    },
+    {
+      "type": "entry",
+      "value": "Футболку Адики"
+    },
+    {
+      "type": "entry",
+      "value": "Кроссовки И-Balance"
+    },
+    {
+      "type": "entry",
+      "value": "Ботинки Чинция Ара ДаблЗип"
+    },
+    {
+      "type": "entry",
+      "value": "Кепку Дизель"
+    },
+    {
+      "type": "entry",
+      "value": "Худи Рик Овенс"
+    },
+    {
+      "type": "entry",
+      "value": "Кроссы Рик Овенс"
+    },
+    {
+      "type": "entry",
+      "value": "Свитшот Нокто x Найк"
+    },
+    {
+      "type": "entry",
+      "value": "Шорты Нокто x Найк"
+    },
+    {
+      "type": "entry",
+      "value": "Кепку Нокто x Найк"
+    },
+    {
+      "type": "entry",
+      "value": "Кроссы Мицумо"
+    },
+    {
+      "type": "entry",
+      "value": "Кепку Поло"
     }
   ]
 }
